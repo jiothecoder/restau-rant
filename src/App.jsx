@@ -1,0 +1,41 @@
+import { Routes, Route } from 'react-router-dom'
+import Navbar from './components/layout/Navbar'
+import HomePage from './pages/HomePage'
+import RestaurantPage from './pages/RestaurantPage'
+import ProfilePage from './pages/ProfilePage'
+import SearchPage from './pages/SearchPage'
+import ClaimPage from './pages/ClaimPage'
+import ComingSoonPage from './pages/ComingSoonPage'
+import ForFoodiesPage from './pages/ForFoodiesPage'
+import ForRestaurantsPage from './pages/ForRestaurantsPage'
+
+function App() {
+  return (
+    <Routes>
+      {/* ── Public landing (coming soon) ── */}
+      <Route path="/"                element={<ComingSoonPage />} />
+      <Route path="/coming-soon"     element={<ComingSoonPage />} />
+      <Route path="/for-foodies"     element={<ForFoodiesPage />} />
+      <Route path="/for-restaurants" element={<ForRestaurantsPage />} />
+
+      {/* ── Full app (preview) ── */}
+      <Route path="/*" element={
+        <>
+          <Navbar />
+          <main style={{ paddingTop: 'var(--navbar-height)' }}>
+            <Routes>
+              <Route path="/app"                    element={<HomePage />} />
+              <Route path="/restaurant/:slug"       element={<RestaurantPage />} />
+              <Route path="/profile"                element={<ProfilePage />} />
+              <Route path="/profile/:userId"        element={<ProfilePage />} />
+              <Route path="/search"                 element={<SearchPage />} />
+              <Route path="/claim/:slug"            element={<ClaimPage />} />
+            </Routes>
+          </main>
+        </>
+      } />
+    </Routes>
+  )
+}
+
+export default App

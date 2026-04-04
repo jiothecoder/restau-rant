@@ -1,0 +1,685 @@
+import { useState, useEffect } from 'react'
+import { useParams, useNavigate, Link } from 'react-router-dom'
+import { restaurants } from '../data/restaurants'
+import { reviews } from '../data/reviews'
+import WriteRantModal from '../components/ui/WriteRantModal'
+import './RestaurantPage.css'
+
+// ─── Icons ────────────────────────────────────────────────────────────────────
+
+function StarIcon({ filled, size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24"
+      fill={filled ? 'var(--color-accent)' : 'none'}
+      stroke={filled ? 'var(--color-accent)' : 'var(--color-border)'}
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+    </svg>
+  )
+}
+
+function Stars({ rating, size = 16 }) {
+  return (
+    <div style={{ display: 'flex', gap: '2px', alignItems: 'center' }}>
+      {[1, 2, 3, 4, 5].map(i => (
+        <StarIcon key={i} filled={i <= Math.round(rating)} size={size} />
+      ))}
+    </div>
+  )
+}
+
+function MapPinIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  )
+}
+
+function PhoneIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.77a16 16 0 0 0 6.29 6.29l1.65-1.65a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.02z" />
+    </svg>
+  )
+}
+
+function GlobeIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="2" y1="12" x2="22" y2="12" />
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+    </svg>
+  )
+}
+
+function ClockIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </svg>
+  )
+}
+
+function ThumbsUpIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z" />
+      <path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
+    </svg>
+  )
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function PriceDisplay({ range }) {
+  return (
+    <span>
+      {'$'.repeat(range)}
+      <span style={{ opacity: 0.3 }}>{'$'.repeat(4 - range)}</span>
+    </span>
+  )
+}
+
+const DAY_KEYS   = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+const DAY_LABELS = { sun: 'Sun', mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat' }
+
+function formatDate(dateStr) {
+  return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric',
+  })
+}
+
+// ─── Lightbox ─────────────────────────────────────────────────────────────────
+
+function Lightbox({ src, onClose }) {
+  useEffect(() => {
+    const handleKey = e => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', handleKey)
+    return () => document.removeEventListener('keydown', handleKey)
+  }, [onClose])
+
+  return (
+    <div className="lightbox" onClick={onClose} role="dialog" aria-modal="true">
+      <img
+        src={src}
+        alt="Expanded photo"
+        className="lightbox__image"
+        onClick={e => e.stopPropagation()}
+      />
+      <button className="lightbox__close" onClick={onClose} aria-label="Close">✕</button>
+    </div>
+  )
+}
+
+// ─── Review Card ──────────────────────────────────────────────────────────────
+
+function ReviewCard({ review, onPhotoClick }) {
+  const {
+    userId, userName, userAvatar, userVerified, userPoints,
+    rating, title, body, photos, ratings, helpfulCount, date,
+  } = review
+
+  return (
+    <article className="review-card">
+      <div className="review-card__header">
+        <div className="review-card__user">
+          <img
+            src={userAvatar}
+            alt={userName}
+            className={`review-card__avatar${userVerified ? ' review-card__avatar--verified' : ''}`}
+          />
+          <div className="review-card__user-info">
+            <div className="review-card__user-name">
+              {userName}
+              {userVerified && (
+                <span className="review-card__verified-badge">Verified</span>
+              )}
+              <span className="review-card__ranter-badge">RANTER</span>
+            </div>
+            {userVerified && (
+              <div className="review-card__user-points">
+                <span>{userPoints.toLocaleString()} pts</span>
+              </div>
+            )}
+              <Link
+                to={`/profile/${userId}`}
+                className="review-card__profile-link"
+                onClick={e => e.stopPropagation()}
+              >
+                View profile →
+              </Link>
+          </div>
+        </div>
+
+        <div className="review-card__right">
+          <div className="review-card__stars">
+            <Stars rating={rating} size={14} />
+          </div>
+          <span className="review-card__date">{formatDate(date)}</span>
+        </div>
+      </div>
+
+      <h3 className="review-card__title">{title}</h3>
+      <p className="review-card__body">{body}</p>
+
+      {photos && photos.length > 0 && (
+        <div className={`review-card__photos${photos.length === 1 ? ' review-card__photos--single' : ''}`}>
+          {photos.map((src, i) => (
+            <div
+              key={i}
+              className="review-card__photo-wrapper"
+              onClick={() => onPhotoClick(src)}
+              role="button"
+              tabIndex={0}
+              aria-label="View photo fullscreen"
+              onKeyDown={e => e.key === 'Enter' && onPhotoClick(src)}
+            >
+              <img src={src} alt={`Review photo ${i + 1}`} className="review-card__photo" loading="lazy" />
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="review-card__sub-ratings">
+        {Object.entries(ratings).map(([key, val]) => (
+          <div key={key} className="review-card__sub-rating">
+            <span className="review-card__sub-rating-label">{key}</span>
+            <div className="review-card__sub-rating-stars">
+              <Stars rating={val} size={10} />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="review-card__footer">
+        <button className="review-card__helpful">
+          <ThumbsUpIcon />
+          Helpful · {helpfulCount}
+        </button>
+      </div>
+    </article>
+  )
+}
+
+// ─── Sidebar (shared across Rants + Kitchen tabs) ─────────────────────────────
+
+function InfoSidebar({ restaurant }) {
+  const { address, phone, website, hours, stats, claimed } = restaurant
+  const todayKey = DAY_KEYS[new Date().getDay()]
+
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-card">
+        <p className="sidebar-card__title">Info</p>
+        <div className="sidebar-info-row">
+          <span className="sidebar-info-row__icon"><MapPinIcon /></span>
+          <span className="sidebar-info-row__content">{address}</span>
+        </div>
+        <div className="sidebar-info-row">
+          <span className="sidebar-info-row__icon"><PhoneIcon /></span>
+          <span className="sidebar-info-row__content">
+            <a href={`tel:${phone}`}>{phone}</a>
+          </span>
+        </div>
+        <div className="sidebar-info-row">
+          <span className="sidebar-info-row__icon"><GlobeIcon /></span>
+          <span className="sidebar-info-row__content">
+            <a href={`https://${website}`} target="_blank" rel="noopener noreferrer">{website}</a>
+          </span>
+        </div>
+        <div className="sidebar-info-row">
+          <span className="sidebar-info-row__icon" style={{ marginTop: 4 }}><ClockIcon /></span>
+          <div className="sidebar-hours">
+            {DAY_KEYS.map(day => (
+              <div key={day} className="sidebar-hours__row">
+                <span className={`sidebar-hours__day${day === todayKey ? ' sidebar-hours__day--today' : ''}`}>
+                  {DAY_LABELS[day]}
+                </span>
+                <span className={`sidebar-hours__time${day === todayKey ? ' sidebar-hours__time--today' : ''}`}>
+                  {hours[day]}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="sidebar-card">
+        <p className="sidebar-card__title">Ratings</p>
+        <div className="rating-breakdown">
+          {[5, 4, 3, 2, 1].map(star => {
+            const count = stats.ratingBreakdown[star] || 0
+            const pct = stats.totalReviews > 0
+              ? Math.round((count / stats.totalReviews) * 100) : 0
+            return (
+              <div key={star} className="rating-breakdown__row">
+                <span className="rating-breakdown__label">{star}</span>
+                <div className="rating-breakdown__bar-track">
+                  <div className="rating-breakdown__bar-fill" style={{ width: `${pct}%` }} />
+                </div>
+                <span className="rating-breakdown__count">{count}</span>
+              </div>
+            )
+          })}
+        </div>
+        <div className="sidebar-stat">
+          <span className="sidebar-stat__number">{stats.monthlyViews.toLocaleString()}</span>
+          <span className="sidebar-stat__label">monthly views</span>
+        </div>
+      </div>
+
+      {!claimed && (
+        <div className="claim-card">
+          <p className="claim-card__eyebrow">For business owners</p>
+          <h3 className="claim-card__title">Is this your restaurant?</h3>
+          <p className="claim-card__body">
+            <strong>{stats.totalReviews} people</strong> have reviewed this listing.
+            Claim it to respond to reviews, update your info, and unlock your{' '}
+            <strong>free dashboard</strong>.
+          </p>
+          <button className="claim-card__btn">Claim this listing</button>
+          <p className="claim-card__fine-print">Free to claim · No credit card required</p>
+        </div>
+      )}
+    </aside>
+  )
+}
+
+// ─── Rants tab ────────────────────────────────────────────────────────────────
+
+function RantsTab({ restaurant, restaurantReviews, onPhotoClick, onWriteRant }) {
+  return (
+    <div className="restaurant-page">
+      <div className="reviews-col">
+        <div className="reviews-col__header">
+          <h2 className="reviews-col__title">
+            Rants ({restaurantReviews.length})
+          </h2>
+          <button className="reviews-col__write-btn" onClick={onWriteRant}>Write a rant</button>
+        </div>
+
+        {restaurantReviews.length === 0 ? (
+          <div style={{
+            padding: 'var(--space-12)',
+            textAlign: 'center',
+            color: 'var(--color-text-secondary)',
+            fontFamily: 'var(--font-mono)',
+            fontSize: 'var(--text-sm)',
+            border: '1px dashed var(--color-border)',
+            borderRadius: 'var(--radius-lg)',
+          }}>
+            No rants yet. Be the first.
+          </div>
+        ) : (
+          <div>
+            {restaurantReviews.map(review => (
+              <ReviewCard key={review.id} review={review} onPhotoClick={onPhotoClick} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <InfoSidebar restaurant={restaurant} />
+    </div>
+  )
+}
+
+// ─── From the Kitchen tab ─────────────────────────────────────────────────────
+
+function KitchenTab({ restaurant, onPhotoClick }) {
+  const { kitchenContent, claimed, stats } = restaurant
+
+  // Unclaimed OR no kitchenContent → show claim CTA
+  if (!claimed || !kitchenContent) {
+    return (
+      <div className="restaurant-page">
+        <div className="kitchen-claim">
+          <div className="kitchen-claim__icon">🍳</div>
+          <h2 className="kitchen-claim__title">
+            {restaurant.name} hasn't claimed this listing yet.
+          </h2>
+          <p className="kitchen-claim__body">
+            This page is where restaurant owners share their story, showcase their kitchen,
+            and post their own photos. <strong>{stats.totalReviews} RANTERs</strong> have
+            already reviewed this spot — the audience is here.
+          </p>
+          <div className="kitchen-claim__stats">
+            <div className="kitchen-claim__stat">
+              <span className="kitchen-claim__stat-number">{stats.totalReviews}</span>
+              <span className="kitchen-claim__stat-label">Rants</span>
+            </div>
+            <div className="kitchen-claim__stat">
+              <span className="kitchen-claim__stat-number">{stats.monthlyViews.toLocaleString()}</span>
+              <span className="kitchen-claim__stat-label">Monthly views</span>
+            </div>
+            <div className="kitchen-claim__stat">
+              <span className="kitchen-claim__stat-number">{stats.averageRating.toFixed(1)}</span>
+              <span className="kitchen-claim__stat-label">Avg rating</span>
+            </div>
+          </div>
+          <button className="kitchen-claim__btn">Claim this listing — it's free</button>
+          <p className="kitchen-claim__fine-print">No credit card required</p>
+        </div>
+
+        <InfoSidebar restaurant={restaurant} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="restaurant-page">
+      <div className="kitchen-content">
+        {/* Description */}
+        <div className="kitchen-content__description-block">
+          <p className="kitchen-content__eyebrow">From the kitchen</p>
+          <p className="kitchen-content__description">{kitchenContent.description}</p>
+        </div>
+
+        {/* Photos */}
+        {kitchenContent.photos && kitchenContent.photos.length > 0 && (
+          <div className="kitchen-content__photos-section">
+            <h3 className="kitchen-content__photos-title">Our Photos</h3>
+            <div className="kitchen-content__photo-grid">
+              {kitchenContent.photos.map((src, i) => (
+                <div
+                  key={i}
+                  className="kitchen-content__photo-wrapper"
+                  onClick={() => onPhotoClick(src)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="View photo fullscreen"
+                  onKeyDown={e => e.key === 'Enter' && onPhotoClick(src)}
+                >
+                  <img
+                    src={src}
+                    alt={`Restaurant photo ${i + 1}`}
+                    className="kitchen-content__photo"
+                    loading="lazy"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <InfoSidebar restaurant={restaurant} />
+    </div>
+  )
+}
+
+// ─── Gallery tab ──────────────────────────────────────────────────────────────
+
+const GALLERY_SORTS = [
+  { key: 'date',    label: 'By Date' },
+  { key: 'ranter', label: 'RANTERs First' },
+  { key: 'kitchen', label: 'Kitchen First' },
+]
+
+function GalleryTab({ restaurant, restaurantReviews, onPhotoClick }) {
+  const [sort, setSort] = useState('date')
+
+  // Build unified photo list from both sources
+  const allPhotos = [
+    // RANTER photos — pull from reviews with date and user points for ranking
+    ...restaurantReviews.flatMap(review =>
+      (review.photos || []).map(src => ({
+        src,
+        source: 'ranter',
+        date: review.date,
+        points: review.userPoints || 0,
+        userName: review.userName,
+      }))
+    ),
+    // Kitchen photos
+    ...(restaurant.kitchenContent?.photos || []).map(src => ({
+      src,
+      source: 'kitchen',
+      date: '2024-01-01', // restaurant photos don't have dates in mock data
+      points: 0,
+      userName: restaurant.name,
+    })),
+  ]
+
+  const sorted = [...allPhotos].sort((a, b) => {
+    if (sort === 'date')    return new Date(b.date) - new Date(a.date)
+    if (sort === 'ranter')  return a.source === 'ranter' ? -1 : 1
+    if (sort === 'kitchen') return a.source === 'kitchen' ? -1 : 1
+    return 0
+  })
+
+  return (
+    <div className="gallery-tab">
+      <div className="gallery-tab__toolbar">
+        <h2 className="gallery-tab__title">
+          All Photos
+          <span style={{
+            fontFamily: 'var(--font-mono)',
+            fontSize: 'var(--text-sm)',
+            color: 'var(--color-text-secondary)',
+            fontWeight: 400,
+            marginLeft: 'var(--space-3)',
+          }}>
+            {sorted.length}
+          </span>
+        </h2>
+        <div className="gallery-tab__sort">
+          <span className="gallery-tab__sort-label">Sort</span>
+          {GALLERY_SORTS.map(opt => (
+            <button
+              key={opt.key}
+              className={`gallery-tab__sort-btn${sort === opt.key ? ' gallery-tab__sort-btn--active' : ''}`}
+              onClick={() => setSort(opt.key)}
+              aria-pressed={sort === opt.key}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {sorted.length === 0 ? (
+        <div style={{
+          textAlign: 'center',
+          padding: 'var(--space-16)',
+          color: 'var(--color-text-secondary)',
+          fontFamily: 'var(--font-mono)',
+          fontSize: 'var(--text-sm)',
+          border: '1px dashed var(--color-border)',
+          borderRadius: 'var(--radius-lg)',
+        }}>
+          No photos yet.
+        </div>
+      ) : (
+        <div className="gallery-grid">
+          {sorted.map((photo, i) => (
+            <div
+              key={i}
+              className="gallery-item"
+              onClick={() => onPhotoClick(photo.src)}
+              role="button"
+              tabIndex={0}
+              aria-label={`View photo by ${photo.userName}`}
+              onKeyDown={e => e.key === 'Enter' && onPhotoClick(photo.src)}
+            >
+              <img
+                src={photo.src}
+                alt={`Photo by ${photo.userName}`}
+                className="gallery-item__image"
+                loading="lazy"
+              />
+              <div className="gallery-item__overlay">
+                <div className="gallery-item__meta">
+                  <span className={`gallery-item__source gallery-item__source--${photo.source}`}>
+                    {photo.source === 'ranter' ? 'RANTER' : 'Kitchen'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ─── RestaurantPage ───────────────────────────────────────────────────────────
+
+const TABS = [
+  { key: 'rants',   label: 'Rants' },
+  { key: 'kitchen', label: 'From the Kitchen' },
+  { key: 'gallery', label: 'Gallery' },
+]
+
+export default function RestaurantPage() {
+  const { slug }     = useParams()
+  const navigate     = useNavigate()
+  const [activeTab, setActiveTab]     = useState('rants')
+  const [lightboxSrc, setLightboxSrc] = useState(null)
+
+  const restaurant        = restaurants.find(r => r.slug === slug)
+  const restaurantReviews = reviews.filter(r => r.restaurantId === restaurant?.id)
+  const [showRantModal, setShowRantModal] = useState(false)
+
+  // Count photos for gallery tab badge
+  const photoCount = restaurantReviews.reduce((acc, r) => acc + (r.photos?.length || 0), 0)
+    + (restaurant?.kitchenContent?.photos?.length || 0)
+
+  if (!restaurant) {
+    return (
+      <div style={{ padding: 'var(--space-16) var(--space-8)', textAlign: 'center' }}>
+        <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--color-text-primary)', marginBottom: 'var(--space-4)' }}>
+          Restaurant not found.
+        </h2>
+        <button
+          onClick={() => navigate('/')}
+          style={{ color: 'var(--color-accent)', fontFamily: 'var(--font-mono)', background: 'none', border: 'none', cursor: 'pointer' }}
+        >
+          ← Back to listings
+        </button>
+      </div>
+    )
+  }
+
+  const {
+    name, cuisine, neighborhood, state,
+    coverImage, priceRange, tags, verified, claimed, stats,
+  } = restaurant
+
+  const tabCounts = {
+    rants:   restaurantReviews.length,
+    kitchen: null,
+    gallery: photoCount,
+  }
+
+  return (
+    <>
+      {/* ── Hero ── */}
+      <div className="restaurant-hero">
+        <img src={coverImage} alt={name} className="restaurant-hero__image" />
+        <div className="restaurant-hero__overlay" />
+        <div className="restaurant-hero__content">
+          {tags.length > 0 && (
+            <div className="restaurant-hero__tags">
+              {tags.map(tag => (
+                <span key={tag} className="restaurant-hero__tag">{tag}</span>
+              ))}
+            </div>
+          )}
+          <h1 className="restaurant-hero__name">{name}</h1>
+          <div className="restaurant-hero__meta">
+            <span className="restaurant-hero__cuisine">{cuisine}</span>
+            <span className="restaurant-hero__dot" aria-hidden="true" />
+            <span className="restaurant-hero__neighborhood">{neighborhood}, {state}</span>
+          </div>
+          <div className="restaurant-hero__rating-row">
+            <div className="restaurant-hero__score">
+              <span className="restaurant-hero__score-number">{stats.averageRating.toFixed(1)}</span>
+              <span className="restaurant-hero__score-count">({stats.totalReviews.toLocaleString()} rants)</span>
+            </div>
+            <div className="restaurant-hero__stars">
+              <Stars rating={stats.averageRating} size={18} />
+            </div>
+            <span className="restaurant-hero__price">
+              <PriceDisplay range={priceRange} />
+            </span>
+            {verified && (
+              <span className="restaurant-hero__badge restaurant-hero__badge--verified">Verified</span>
+            )}
+            {claimed && !verified && (
+              <span className="restaurant-hero__badge restaurant-hero__badge--claimed">Claimed</span>
+            )}
+            {!claimed && (
+              <span className="restaurant-hero__badge restaurant-hero__badge--unclaimed">Unclaimed</span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Tab Bar ── */}
+      <div className="tab-bar" role="tablist" aria-label="Restaurant sections">
+        <div className="tab-bar__inner">
+          {TABS.map(tab => (
+            <button
+              key={tab.key}
+              role="tab"
+              aria-selected={activeTab === tab.key}
+              className={`tab-bar__tab${activeTab === tab.key ? ' tab-bar__tab--active' : ''}`}
+              onClick={() => setActiveTab(tab.key)}
+            >
+              {tab.label}
+              {tabCounts[tab.key] !== null && (
+                <span className="tab-bar__tab-count">{tabCounts[tab.key]}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Tab Panels ── */}
+      {activeTab === 'rants' && (
+        <RantsTab
+          restaurant={restaurant}
+          restaurantReviews={restaurantReviews}
+          onPhotoClick={setLightboxSrc}
+          onWriteRant={() => setShowRantModal(true)}
+        />
+      )}
+
+      {activeTab === 'kitchen' && (
+        <KitchenTab
+          restaurant={restaurant}
+          onPhotoClick={setLightboxSrc}
+        />
+      )}
+
+      {activeTab === 'gallery' && (
+        <GalleryTab
+          restaurant={restaurant}
+          restaurantReviews={restaurantReviews}
+          onPhotoClick={setLightboxSrc}
+        />
+      )}
+
+      {/* ── Lightbox ── */}
+      {lightboxSrc && (
+        <Lightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
+      )}
+      {showRantModal && (
+        <WriteRantModal
+          restaurant={restaurant}
+          onClose={() => setShowRantModal(false)}
+        />
+      )}
+    </>
+  )
+}

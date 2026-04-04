@@ -1,0 +1,680 @@
+/* ── Page shell ───────────────────────────────────────────────────────────── */
+
+.claim-page {
+  min-height: calc(100vh - var(--navbar-height));
+  display: grid;
+  grid-template-columns: 1fr 480px 1fr;
+  align-items: start;
+  padding: var(--space-12) var(--space-8) var(--space-20);
+  gap: var(--space-8);
+  max-width: var(--max-width-wide);
+  margin: 0 auto;
+}
+
+.claim-page__main {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  animation: fadeUp 0.4s ease both;
+}
+
+/* ── Restaurant card ──────────────────────────────────────────────────────── */
+
+.claim-restaurant-card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.claim-restaurant-card__image-wrapper {
+  position: relative;
+  aspect-ratio: 16 / 6;
+  overflow: hidden;
+  background: var(--color-bg-elevated);
+}
+
+.claim-restaurant-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.claim-restaurant-card__image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 30%, rgba(14,14,14,0.85) 100%);
+  display: flex;
+  align-items: flex-end;
+  padding: var(--space-5);
+}
+
+.claim-restaurant-card__name {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-black);
+  font-size: var(--text-2xl);
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+  line-height: 1.1;
+}
+
+.claim-restaurant-card__body {
+  padding: var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.claim-restaurant-card__meta {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.claim-restaurant-card__meta-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+}
+
+.claim-restaurant-card__stats {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.claim-restaurant-card__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.claim-restaurant-card__stat-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent);
+  line-height: 1;
+}
+
+.claim-restaurant-card__stat-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+/* ── Progress ─────────────────────────────────────────────────────────────── */
+
+.claim-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.claim-progress__step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.claim-progress__dot {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  background: transparent;
+  transition: all var(--transition-normal);
+  flex-shrink: 0;
+}
+
+.claim-progress__dot--active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.claim-progress__dot--done {
+  background: var(--color-verified);
+  border-color: var(--color-verified);
+  color: #0e0e0e;
+}
+
+.claim-progress__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  transition: color var(--transition-fast);
+}
+
+.claim-progress__step--active .claim-progress__label {
+  color: var(--color-text-primary);
+}
+
+.claim-progress__connector {
+  width: 32px;
+  height: 1px;
+  background: var(--color-border);
+  margin: 0 var(--space-2);
+  flex-shrink: 0;
+  transition: background var(--transition-normal);
+}
+
+.claim-progress__connector--done {
+  background: var(--color-verified);
+}
+
+/* ── Panel ────────────────────────────────────────────────────────────────── */
+
+.claim-panel {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  animation: stepIn 0.25s ease both;
+}
+
+@keyframes stepIn {
+  from { opacity: 0; transform: translateX(10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.claim-panel__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.claim-panel__title {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-black);
+  font-size: var(--text-2xl);
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+  line-height: 1.2;
+  margin-top: var(--space-1);
+}
+
+.claim-panel__body {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-loose);
+}
+
+.claim-panel__body strong {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ── Value props ──────────────────────────────────────────────────────────── */
+
+.claim-props {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.claim-prop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-bg-elevated);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.claim-prop__icon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.claim-prop__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.claim-prop__label {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+.claim-prop__sub {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-normal);
+}
+
+/* ── Email field ──────────────────────────────────────────────────────────── */
+
+.claim-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.claim-field__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.claim-field__input {
+  height: 48px;
+  width: 100%;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-4);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.claim-field__input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.5;
+}
+
+.claim-field__input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(232,255,71,0.08);
+}
+
+.claim-field__input--error {
+  border-color: var(--color-destructive);
+}
+
+.claim-field__input--error:focus {
+  box-shadow: 0 0 0 3px rgba(248,113,113,0.1);
+}
+
+.claim-field__hint {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-normal);
+}
+
+.claim-field__error {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-destructive);
+}
+
+.claim-email-sent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: rgba(74,222,128,0.06);
+  border: 1px solid rgba(74,222,128,0.2);
+  border-radius: var(--radius-md);
+}
+
+.claim-email-sent__icon { font-size: 1.25rem; flex-shrink: 0; }
+
+.claim-email-sent__text {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-loose);
+}
+
+.claim-email-sent__text strong {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ── Checkbox ─────────────────────────────────────────────────────────────── */
+
+.claim-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.claim-checkbox-row:hover { border-color: var(--color-accent); }
+
+.claim-checkbox-row__box {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-border);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: all var(--transition-fast);
+}
+
+.claim-checkbox-row__box--checked {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.claim-checkbox-row__label {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-loose);
+  user-select: none;
+}
+
+.claim-checkbox-row__label strong {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+
+.claim-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.claim-btn {
+  height: 44px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.claim-btn--primary {
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-bold);
+}
+
+.claim-btn--primary:hover {
+  background: var(--color-accent-muted);
+  border-color: var(--color-accent-muted);
+  box-shadow: var(--shadow-accent);
+}
+
+.claim-btn--primary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.claim-btn--ghost {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.claim-btn--ghost:hover {
+  border-color: var(--color-text-secondary);
+  color: var(--color-text-primary);
+}
+
+/* ── Success ──────────────────────────────────────────────────────────────── */
+
+.claim-success {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-10) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-5);
+  animation: stepIn 0.3s ease both;
+}
+
+.claim-success__icon {
+  font-size: 3rem;
+  animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.claim-success__title {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-black);
+  font-size: var(--text-3xl);
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
+  line-height: 1.1;
+}
+
+.claim-success__title span { color: var(--color-accent); }
+
+.claim-success__sub {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-loose);
+  max-width: 360px;
+}
+
+.claim-success__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0e0e0e;
+  background: var(--color-verified);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+}
+
+.claim-success__next {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.claim-next-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: left;
+  border: none;
+}
+
+.claim-next-card--primary {
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+}
+
+.claim-next-card--primary:hover {
+  background: var(--color-accent-muted);
+  border-color: var(--color-accent-muted);
+  box-shadow: var(--shadow-accent);
+  transform: translateY(-2px);
+}
+
+.claim-next-card--secondary {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+}
+
+.claim-next-card--secondary:hover {
+  border-color: #3e3e3e;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.claim-next-card__icon { font-size: 1.5rem; }
+
+.claim-next-card__label {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--text-base);
+  line-height: 1.2;
+}
+
+.claim-next-card--primary .claim-next-card__label  { color: var(--color-text-inverse); }
+.claim-next-card--secondary .claim-next-card__label { color: var(--color-text-primary); }
+
+.claim-next-card__sub {
+  font-size: var(--text-xs);
+  line-height: var(--line-height-normal);
+}
+
+.claim-next-card--primary .claim-next-card__sub   { color: rgba(14,14,14,0.6); }
+.claim-next-card--secondary .claim-next-card__sub  { color: var(--color-text-secondary); }
+
+/* ── Locked state ─────────────────────────────────────────────────────────── */
+
+.claim-locked {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-10) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-4);
+  animation: fadeUp 0.4s ease both;
+}
+
+.claim-locked__icon { font-size: 2.5rem; opacity: 0.5; }
+
+.claim-locked__title {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-black);
+  font-size: var(--text-2xl);
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+.claim-locked__body {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-loose);
+  max-width: 340px;
+}
+
+.claim-locked__body strong {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.claim-locked__contact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.claim-locked__contact:hover {
+  border-color: var(--color-text-secondary);
+  background: var(--color-bg-elevated);
+}
+
+.claim-locked__back {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.claim-locked__back:hover { color: var(--color-accent); }
+
+/* ── Not found ────────────────────────────────────────────────────────────── */
+
+.claim-not-found {
+  grid-column: 2;
+  text-align: center;
+  padding: var(--space-20);
+  animation: fadeUp 0.4s ease both;
+}
+
+.claim-not-found__title {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-black);
+  font-size: var(--text-2xl);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-3);
+}
+
+.claim-not-found__back {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* ── Keyframes ────────────────────────────────────────────────────────────── */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
