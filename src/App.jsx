@@ -5,6 +5,7 @@ import RestaurantPage from './pages/RestaurantPage'
 import ProfilePage from './pages/ProfilePage'
 import SearchPage from './pages/SearchPage'
 import ClaimPage from './pages/ClaimPage'
+import DashboardPage from './pages/DashboardPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import ForFoodiesPage from './pages/ForFoodiesPage'
 import ForRestaurantsPage from './pages/ForRestaurantsPage'
@@ -12,13 +13,13 @@ import ForRestaurantsPage from './pages/ForRestaurantsPage'
 function App() {
   return (
     <Routes>
-      {/* ── Public landing (coming soon) ── */}
+      {/* ── Coming soon (no app navbar) ── */}
       <Route path="/"                element={<ComingSoonPage />} />
       <Route path="/coming-soon"     element={<ComingSoonPage />} />
       <Route path="/for-foodies"     element={<ForFoodiesPage />} />
       <Route path="/for-restaurants" element={<ForRestaurantsPage />} />
 
-      {/* ── Full app (preview) ── */}
+      {/* ── Full app ── */}
       <Route path="/*" element={
         <>
           <Navbar />
@@ -30,6 +31,7 @@ function App() {
               <Route path="/profile/:userId"        element={<ProfilePage />} />
               <Route path="/search"                 element={<SearchPage />} />
               <Route path="/claim/:slug"            element={<ClaimPage />} />
+              <Route path="/dashboard"              element={<DashboardPage />} />
             </Routes>
           </main>
         </>

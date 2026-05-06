@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../styles/coming-soon.css'
+import { isSupabaseReady } from '../services/supabase'
 
 // ─── Shared nav ───────────────────────────────────────────────────────────────
 
@@ -73,16 +74,26 @@ function WaitlistForm({ defaultType = 'foodie' }) {
   const [done,    setDone]    = useState(false)
   const [loading, setLoading] = useState(false)
 
-  function handleSubmit(e) {
-    e.preventDefault()
-    if (!email.trim() || !email.includes('@')) return
-    setLoading(true)
-    // Simulate API call — wire to Supabase in MVP
-    setTimeout(() => {
-      setDone(true)
-      setLoading(false)
-    }, 800)
+async function handleSubmit(e) {
+  e.preventDefault()
+  if (!email.trim() || !email.includes('@')) return
+  setLoading(true)
+  try {
+    if (isSupabaseReady()) {
+      const { joinWaitlist } = await import('../services/supabase')
+      const { error } = await joinWaitlist(email.trim(), type)
+      if (error && !error.message.includes('duplicate')) {
+        console.error('Waitlist error:', error)
+      }
+    }
+    setDone(true)
+  } catch (err) {
+    console.error(err)
+    setDone(true) // Still show success to user
+  } finally {
+    setLoading(false)
   }
+}
 
   return (
     <div className="cs-waitlist-section" id="waitlist">

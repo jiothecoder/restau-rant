@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
+import { signOut } from '../../services/supabase'
+import AuthModal from '../ui/AuthModal'
 import './Navbar.css'
 
 // ─── Icons (inline SVG — no dependency needed) ───────────────────────────────
@@ -88,32 +91,24 @@ const MOCK_BUSINESS = {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
+  const [scrolled, setScrolled]       = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [showAuth, setShowAuth]       = useState(false)
+  const [authMode, setAuthMode]       = useState('signin')
 
-  // DEV ONLY: cycle through auth states to preview all three navbar states
-  const [authState, setAuthState] = useState('logged-out') // 'logged-out' | 'consumer' | 'business'
+  const { isLoggedIn, isBusiness, isVerified, displayName,
+          avatarUrl, points, unreadCount } = useAuth()
 
   const dropdownRef = useRef(null)
-  const navigate = useNavigate()
+  const navigate    = useNavigate()
 
-  const user = authState === 'consumer'
-    ? MOCK_CONSUMER
-    : authState === 'business'
-      ? MOCK_BUSINESS
-      : null
-
-  // Scroll listener — triggers blur/darken effect
   useEffect(() => {
-    function handleScroll() {
-      setScrolled(window.scrollY > 8)
-    }
+    function handleScroll() { setScrolled(window.scrollY > 8) }
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(e) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -131,187 +126,151 @@ export default function Navbar() {
     }
   }
 
-  function handleSignOut() {
+  async function handleSignOut() {
     setDropdownOpen(false)
-    setAuthState('logged-out')
+    await signOut()
+    navigate('/')
   }
 
-  // DEV: cycle auth states for previewing
-  function cycleAuthState() {
-    setAuthState(prev =>
-      prev === 'logged-out' ? 'consumer'
-      : prev === 'consumer' ? 'business'
-      : 'logged-out'
-    )
-    setDropdownOpen(false)
-  }
+  function openSignIn() { setAuthMode('signin'); setShowAuth(true) }
+  function openSignUp() { setAuthMode('signup'); setShowAuth(true) }
 
   return (
-    <nav className={`navbar${scrolled ? ' navbar--scrolled' : ''}`} role="navigation">
-      <div className="navbar__inner">
+    <>
+      <nav className={`navbar${scrolled ? ' navbar--scrolled' : ''}`} role="navigation">
+        <div className="navbar__inner">
+          <Link to="/" className="navbar__wordmark" aria-label="Restau-RANT home">
+            <span className="navbar__wordmark-restau">Restau</span>
+            <span className="navbar__wordmark-dash">-</span>
+            <span className="navbar__wordmark-rant">RANT</span>
+          </Link>
 
-        {/* ── Left: Wordmark ── */}
-        <Link to="/" className="navbar__wordmark" aria-label="Restau-RANT home">
-          <span className="navbar__wordmark-restau">Restau</span>
-          <span className="navbar__wordmark-dash">-</span>
-          <span className="navbar__wordmark-rant">RANT</span>
-        </Link>
+          <div className="navbar__search">
+            <form className="navbar__search-form" onSubmit={handleSearchSubmit} role="search">
+              <span className="navbar__search-icon" aria-hidden="true">
+                <SearchIcon />
+              </span>
+              <input
+                className="navbar__search-input"
+                type="search"
+                placeholder="Search restaurants, cuisines, cities..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                aria-label="Search restaurants"
+              />
+            </form>
+          </div>
 
-        {/* ── Center: Search ── */}
-        <div className="navbar__search">
-          <form className="navbar__search-form" onSubmit={handleSearchSubmit} role="search">
-            <span className="navbar__search-icon" aria-hidden="true">
-              <SearchIcon />
-            </span>
-            <input
-              className="navbar__search-input"
-              type="search"
-              placeholder="Search restaurants, cuisines, cities..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              aria-label="Search restaurants"
-            />
-          </form>
-        </div>
+          <div className="navbar__actions">
+            {!isLoggedIn && (
+              <>
+                <button className="navbar__btn navbar__btn--ghost" onClick={openSignIn}>
+                  Log in
+                </button>
+                <button className="navbar__btn navbar__btn--accent" onClick={openSignUp}>
+                  Sign up
+                </button>
+              </>
+            )}
 
-        {/* ── Right: Auth Actions ── */}
-        <div className="navbar__actions">
-
-          {/* DEV toggle — remove before production */}
-          <button
-            onClick={cycleAuthState}
-            style={{
-              fontSize: '10px',
-              fontFamily: 'var(--font-mono)',
-              color: 'var(--color-text-secondary)',
-              border: '1px dashed var(--color-border)',
-              borderRadius: 'var(--radius-sm)',
-              padding: '2px 6px',
-              cursor: 'pointer',
-              background: 'transparent',
-            }}
-            title="DEV: cycle auth state"
-          >
-            [{authState}]
-          </button>
-
-          {/* Logged out */}
-          {!user && (
-            <>
-              <button className="navbar__btn navbar__btn--ghost">Log in</button>
-              <button className="navbar__btn navbar__btn--accent">Sign up</button>
-            </>
-          )}
-
-          {/* Logged in (consumer or business) */}
-          {user && (
-            <div className="navbar__user">
-              <button className="navbar__bell" aria-label="Notifications">
-                <BellIcon />
-                <span className="navbar__bell-dot" aria-hidden="true" />
-              </button>
-
-              <div className="navbar__dropdown-wrapper" ref={dropdownRef}>
-                <button
-                  className="navbar__avatar-btn"
-                  onClick={() => setDropdownOpen(prev => !prev)}
-                  aria-expanded={dropdownOpen}
-                  aria-haspopup="true"
-                  aria-label="User menu"
-                >
-                  <img
-                    src={user.avatar}
-                    alt={user.name}
-                    className={`navbar__avatar${user.verified ? ' navbar__avatar--verified' : ''}`}
-                  />
+            {isLoggedIn && (
+              <div className="navbar__user">
+                <button className="navbar__bell" aria-label="Notifications">
+                  <BellIcon />
+                  {unreadCount > 0 && (
+                    <span className="navbar__bell-dot" aria-hidden="true" />
+                  )}
                 </button>
 
-                {/* Dropdown */}
-                <div
-                  className={`navbar__dropdown${dropdownOpen ? ' navbar__dropdown--open' : ''}`}
-                  role="menu"
-                >
-                  {/* Header */}
-                  <div className="navbar__dropdown-header">
-                    <div className="navbar__dropdown-name">
-                      {user.name}
-                      {user.verified && (
-                        <span className="navbar__dropdown-verified-badge">Verified</span>
+                <div className="navbar__dropdown-wrapper" ref={dropdownRef}>
+                  <button
+                    className="navbar__avatar-btn"
+                    onClick={() => setDropdownOpen(prev => !prev)}
+                    aria-expanded={dropdownOpen}
+                    aria-haspopup="true"
+                    aria-label="User menu"
+                  >
+                    {avatarUrl
+                      ? <img src={avatarUrl} alt={displayName}
+                          className={`navbar__avatar${isVerified ? ' navbar__avatar--verified' : ''}`} />
+                      : (
+                        <div className={`navbar__avatar${isVerified ? ' navbar__avatar--verified' : ''}`}
+                          style={{ background: 'var(--color-bg-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 700, color: 'var(--color-text-secondary)', fontFamily: 'var(--font-display)' }}>
+                          {displayName[0]?.toUpperCase()}
+                        </div>
+                      )
+                    }
+                  </button>
+
+                  <div
+                    className={`navbar__dropdown${dropdownOpen ? ' navbar__dropdown--open' : ''}`}
+                    role="menu"
+                  >
+                    <div className="navbar__dropdown-header">
+                      <div className="navbar__dropdown-name">
+                        {displayName}
+                        {isVerified && (
+                          <span className="navbar__dropdown-verified-badge">Verified</span>
+                        )}
+                      </div>
+                      {!isBusiness && isVerified && (
+                        <div className="navbar__dropdown-points">
+                          <span>{points.toLocaleString()} pts</span> · Verified RANTER
+                        </div>
+                      )}
+                      {isBusiness && (
+                        <div className="navbar__dropdown-points">Business account</div>
                       )}
                     </div>
-                    {user.type === 'consumer' && (
-                      <div className="navbar__dropdown-points">
-                        <span>{user.points.toLocaleString()} pts</span> · Verified reviewer
-                      </div>
-                    )}
-                    {user.type === 'business' && (
-                      <div className="navbar__dropdown-points">
-                        Business account
-                      </div>
-                    )}
-                  </div>
 
-                  {/* Items */}
-                  <div className="navbar__dropdown-items" role="none">
-                    {user.type === 'consumer' && (
-                      <>
-                        <Link
-                          to="/profile"
-                          className="navbar__dropdown-item"
-                          role="menuitem"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          <ProfileIcon /> Profile
-                        </Link>
-                        <Link
-                          to="/my-reviews"
-                          className="navbar__dropdown-item"
-                          role="menuitem"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          <ReviewsIcon /> My Reviews
-                        </Link>
-                      </>
-                    )}
-
-                    {user.type === 'business' && (
-                      <>
-                        <Link
-                          to="/dashboard"
-                          className="navbar__dropdown-item navbar__dropdown-item--dashboard"
-                          role="menuitem"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          <DashboardIcon /> Dashboard
-                        </Link>
-                        <Link
-                          to="/profile"
-                          className="navbar__dropdown-item"
-                          role="menuitem"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          <ProfileIcon /> Restaurant Profile
-                        </Link>
-                      </>
-                    )}
-
-                    <div className="navbar__dropdown-divider" role="separator" />
-
-                    <button
-                      className="navbar__dropdown-item navbar__dropdown-item--danger"
-                      role="menuitem"
-                      onClick={handleSignOut}
-                    >
-                      <SignOutIcon /> Sign out
-                    </button>
+                    <div className="navbar__dropdown-items" role="none">
+                      {!isBusiness && (
+                        <>
+                          <Link to="/profile" className="navbar__dropdown-item" role="menuitem"
+                            onClick={() => setDropdownOpen(false)}>
+                            <ProfileIcon /> Profile
+                          </Link>
+                          <Link to="/my-reviews" className="navbar__dropdown-item" role="menuitem"
+                            onClick={() => setDropdownOpen(false)}>
+                            <ReviewsIcon /> My Rants
+                          </Link>
+                        </>
+                      )}
+                      {isBusiness && (
+                        <>
+                          <Link to="/dashboard" className="navbar__dropdown-item navbar__dropdown-item--dashboard"
+                            role="menuitem" onClick={() => setDropdownOpen(false)}>
+                            <DashboardIcon /> Dashboard
+                          </Link>
+                          <Link to="/profile" className="navbar__dropdown-item" role="menuitem"
+                            onClick={() => setDropdownOpen(false)}>
+                            <ProfileIcon /> Restaurant Profile
+                          </Link>
+                        </>
+                      )}
+                      <div className="navbar__dropdown-divider" role="separator" />
+                      <button
+                        className="navbar__dropdown-item navbar__dropdown-item--danger"
+                        role="menuitem"
+                        onClick={handleSignOut}
+                      >
+                        <SignOutIcon /> Sign out
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
+      </nav>
 
-      </div>
-    </nav>
+      {showAuth && (
+        <AuthModal
+          initialMode={authMode}
+          onClose={() => setShowAuth(false)}
+        />
+      )}
+    </>
   )
 }

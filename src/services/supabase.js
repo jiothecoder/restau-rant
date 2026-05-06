@@ -1,0 +1,274 @@
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl  = import.meta.env.VITE_SUPABASE_URL
+const supabaseKey  = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+// Warn clearly in dev if env vars are missing
+if (!supabaseUrl || !supabaseKey) {
+  console.warn(
+    '[Restau-RANT] Supabase env vars missing. ' +
+    'Copy .env.example to .env.local and fill in your project credentials. ' +
+    'The app will run on mock data until Supabase is configured.'
+  )
+}
+
+export const supabase = (supabaseUrl && supabaseKey)
+  ? createClient(supabaseUrl, supabaseKey, {
+      auth: {
+        persistSession:     true,
+        autoRefreshToken:   true,
+        detectSessionInUrl: true,
+      },
+    })
+  : null
+
+// ── Helper: is Supabase configured? ──────────────────────────────────────────
+export const isSupabaseReady = () => !!supabase
+
+
+// ── Auth helpers ──────────────────────────────────────────────────────────────
+
+export async function signUp({ email, password, username, accountType = 'consumer' }) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { username, account_type: accountType },
+      emailRedirectTo: `${import.meta.env.VITE_APP_URL ?? window.location.origin}/auth/callback`,
+    },
+  })
+}
+
+export async function signIn({ email, password }) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase.auth.signInWithPassword({ email, password })
+}
+
+export async function signOut() {
+  if (!supabase) return
+  return supabase.auth.signOut()
+}
+
+export async function resetPassword(email) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${import.meta.env.VITE_APP_URL ?? window.location.origin}/auth/reset`,
+  })
+}
+
+
+// ── Profile helpers ───────────────────────────────────────────────────────────
+
+export async function getProfile(userId) {
+  if (!supabase) return { data: null, error: null }
+  return supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .single()
+}
+
+export async function updateProfile(userId, updates) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase
+    .from('profiles')
+    .update(updates)
+    .eq('id', userId)
+    .select()
+    .single()
+}
+
+
+// ── Restaurant helpers ────────────────────────────────────────────────────────
+
+export async function getRestaurants({ city, sortBy = 'rating' } = {}) {
+  if (!supabase) return { data: null, error: null }
+  let query = supabase.from('restaurants').select(`
+    *,
+    reviews(rating)
+  `)
+  if (city) query = query.ilike('city', `%${city}%`)
+  return query
+}
+
+export async function getRestaurantBySlug(slug) {
+  if (!supabase) return { data: null, error: null }
+  return supabase
+    .from('restaurants')
+    .select('*')
+    .eq('slug', slug)
+    .single()
+}
+
+export async function getRestaurantByOwner(userId) {
+  if (!supabase) return { data: null, error: null }
+  return supabase
+    .from('restaurants')
+    .select('*')
+    .eq('claimed_by', userId)
+    .single()
+}
+
+export async function claimRestaurant(restaurantId, userId) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase
+    .from('restaurants')
+    .update({
+      claimed: true,
+      claimed_by: userId,
+      claimed_at: new Date().toISOString(),
+    })
+    .eq('id', restaurantId)
+    .select()
+    .single()
+}
+
+
+// ── Review helpers ────────────────────────────────────────────────────────────
+
+export async function getReviewsByRestaurant(restaurantId) {
+  if (!supabase) return { data: null, error: null }
+  return supabase
+    .from('reviews')
+    .select(`
+      *,
+      profiles(id, username, avatar_url, verified, points)
+    `)
+    .eq('restaurant_id', restaurantId)
+    .order('created_at', { ascending: false })
+}
+
+export async function getReviewsByUser(userId) {
+  if (!supabase) return { data: null, error: null }
+  return supabase
+    .from('reviews')
+    .select(`
+      *,
+      restaurants(id, name, slug, cuisine, cover_image)
+    `)
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+}
+
+export async function createReview(review) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase
+    .from('reviews')
+    .insert(review)
+    .select()
+    .single()
+}
+
+export async function markHelpful(reviewId, userId) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase
+    .from('review_helpful')
+    .insert({ review_id: reviewId, user_id: userId })
+}
+
+export async function unmarkHelpful(reviewId, userId) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase
+    .from('review_helpful')
+    .delete()
+    .match({ review_id: reviewId, user_id: userId })
+}
+
+
+// ── Review response helpers ───────────────────────────────────────────────────
+
+export async function respondToReview(reviewId, userId, body) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase
+    .from('review_responses')
+    .upsert({ review_id: reviewId, user_id: userId, body })
+    .select()
+    .single()
+}
+
+export async function getResponseForReview(reviewId) {
+  if (!supabase) return { data: null, error: null }
+  return supabase
+    .from('review_responses')
+    .select('*')
+    .eq('review_id', reviewId)
+    .single()
+}
+
+
+// ── Dashboard analytics helpers ───────────────────────────────────────────────
+
+export async function getRestaurantViewsLast30Days(restaurantId) {
+  if (!supabase) return { data: null, error: null }
+  const since = new Date()
+  since.setDate(since.getDate() - 30)
+  return supabase
+    .from('restaurant_views')
+    .select('viewed_at')
+    .eq('restaurant_id', restaurantId)
+    .gte('viewed_at', since.toISOString())
+    .order('viewed_at', { ascending: true })
+}
+
+export async function logRestaurantView(restaurantId, viewerCity = null) {
+  if (!supabase) return
+  return supabase
+    .from('restaurant_views')
+    .insert({ restaurant_id: restaurantId, viewer_city: viewerCity })
+}
+
+
+// ── Waitlist helper ───────────────────────────────────────────────────────────
+
+export async function joinWaitlist(email, type) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase
+    .from('waitlist')
+    .insert({ email, type })
+}
+
+
+// ── Notification helpers ──────────────────────────────────────────────────────
+
+export async function getNotifications(userId) {
+  if (!supabase) return { data: [], error: null }
+  return supabase
+    .from('notifications')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(20)
+}
+
+export async function markNotificationsRead(userId) {
+  if (!supabase) return
+  return supabase
+    .from('notifications')
+    .update({ read: true })
+    .eq('user_id', userId)
+    .eq('read', false)
+}
+
+
+// ── File upload helpers ───────────────────────────────────────────────────────
+
+export async function uploadAvatar(userId, file) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  const ext  = file.name.split('.').pop()
+  const path = `${userId}/avatar.${ext}`
+  const { error } = await supabase.storage.from('avatars').upload(path, file, { upsert: true })
+  if (error) return { error }
+  const { data } = supabase.storage.from('avatars').getPublicUrl(path)
+  return { url: data.publicUrl }
+}
+
+export async function uploadReviewPhoto(userId, file, index) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  const ext  = file.name.split('.').pop()
+  const path = `${userId}/${Date.now()}-${index}.${ext}`
+  const { error } = await supabase.storage.from('review-photos').upload(path, file)
+  if (error) return { error }
+  const { data } = supabase.storage.from('review-photos').getPublicUrl(path)
+  return { url: data.publicUrl }
+}
