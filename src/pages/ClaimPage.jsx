@@ -88,10 +88,25 @@ function StepConfirm({ restaurant, onNext }) {
           </div>
         ))}
       </div>
-      <div className="claim-actions">
+      <div className="claim-actions" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-3)' }}>
         <button className="claim-btn claim-btn--primary" onClick={onNext}>
           Yes, this is my restaurant →
         </button>
+        <Link
+          to="/restaurant/submit"
+          style={{
+            fontFamily: 'var(--font-mono)',
+            fontSize: 'var(--text-xs)',
+            color: 'var(--color-text-secondary)',
+            textDecoration: 'none',
+            letterSpacing: '0.04em',
+            transition: 'color var(--transition-fast)',
+          }}
+          onMouseOver={e => e.target.style.color = 'var(--color-accent)'}
+          onMouseOut={e => e.target.style.color = 'var(--color-text-secondary)'}
+        >
+          My restaurant isn't listed yet →
+        </Link>
       </div>
     </div>
   )

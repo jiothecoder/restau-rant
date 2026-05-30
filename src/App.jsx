@@ -6,6 +6,8 @@ import ProfilePage from './pages/ProfilePage'
 import SearchPage from './pages/SearchPage'
 import ClaimPage from './pages/ClaimPage'
 import DashboardPage from './pages/DashboardPage'
+import AuthCallbackPage from './pages/AuthCallbackPage'
+import RestaurantSubmitPage from './pages/RestaurantSubmitPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import ForFoodiesPage from './pages/ForFoodiesPage'
 import ForRestaurantsPage from './pages/ForRestaurantsPage'
@@ -19,6 +21,9 @@ function App() {
       <Route path="/for-foodies"     element={<ForFoodiesPage />} />
       <Route path="/for-restaurants" element={<ForRestaurantsPage />} />
 
+      {/* ── Auth callback (no navbar) ── */}
+      <Route path="/auth/callback"   element={<AuthCallbackPage />} />
+
       {/* ── Full app ── */}
       <Route path="/*" element={
         <>
@@ -27,6 +32,7 @@ function App() {
             <Routes>
               <Route path="/app"                    element={<HomePage />} />
               <Route path="/restaurant/:slug"       element={<RestaurantPage />} />
+              <Route path="/restaurant/submit"      element={<RestaurantSubmitPage />} />
               <Route path="/profile"                element={<ProfilePage />} />
               <Route path="/profile/:userId"        element={<ProfilePage />} />
               <Route path="/search"                 element={<SearchPage />} />
