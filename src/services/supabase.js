@@ -3,6 +3,14 @@ import { createClient } from '@supabase/supabase-js'
 const supabaseUrl  = import.meta.env.VITE_SUPABASE_URL
 const supabaseKey  = import.meta.env.VITE_SUPABASE_ANON_KEY
 
+if (!supabaseUrl || !supabaseKey) {
+  console.warn(
+    '[Restau-RANT] Supabase env vars missing. ' +
+    'URL: ' + supabaseUrl +
+    ' KEY: ' + (supabaseKey ? 'present' : 'missing')
+  )
+}
+
 // Warn clearly in dev if env vars are missing
 if (!supabaseUrl || !supabaseKey) {
   console.warn(
