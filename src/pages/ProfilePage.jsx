@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { users } from '../data/users'
-import { restaurants } from '../data/restaurants'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { supabase, isSupabaseReady } from '../services/supabase'
-import { useNavigate } from 'react-router-dom'
-import { reviews } from '../data/reviews' // fallback only
+import { restaurants as mockRestaurants } from '../data/restaurants'
+import { reviews as mockReviews } from '../data/reviews'
+import { users as mockUsers } from '../data/users'
 import './ProfilePage.css'
+
+// ─── Icons ────────────────────────────────────────────────────────────────────
 
 function StarIcon({ filled, size = 14 }) {
   return (
@@ -22,9 +23,7 @@ function StarIcon({ filled, size = 14 }) {
 function Stars({ rating, size = 14 }) {
   return (
     <div style={{ display: 'flex', gap: '2px' }}>
-      {[1,2,3,4,5].map(i => (
-        <StarIcon key={i} filled={i <= Math.round(rating)} size={size} />
-      ))}
+      {[1,2,3,4,5].map(i => <StarIcon key={i} filled={i <= Math.round(rating)} size={size} />)}
     </div>
   )
 }
@@ -52,12 +51,9 @@ function ListIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
       stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="8" y1="6" x2="21" y2="6" />
-      <line x1="8" y1="12" x2="21" y2="12" />
-      <line x1="8" y1="18" x2="21" y2="18" />
-      <line x1="3" y1="6" x2="3.01" y2="6" />
-      <line x1="3" y1="12" x2="3.01" y2="12" />
-      <line x1="3" y1="18" x2="3.01" y2="18" />
+      <line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" />
+      <line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" />
+      <line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" />
     </svg>
   )
 }
@@ -83,24 +79,30 @@ function ImageIcon() {
   )
 }
 
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
 function formatDate(dateStr) {
-  return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', {
-    month: 'short', day: 'numeric', year: 'numeric',
-  })
+  if (!dateStr) return ''
+  const d = dateStr.includes('T') ? new Date(dateStr) : new Date(dateStr + 'T00:00:00')
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
+// ─── Rant card views ──────────────────────────────────────────────────────────
+
 function RantCardCompact({ rant, restaurant }) {
+  const slug  = restaurant?.slug
+  const name  = restaurant?.name  || rant.restaurants?.name  || 'Unknown'
+  const date  = formatDate(rant.created_at || rant.date)
+
   return (
-    <Link to={`/restaurant/${restaurant.slug}`} className="rant-card-compact">
+    <Link to={`/restaurant/${slug}`} className="rant-card-compact">
       <div className="rant-card-compact__left">
-        <span className="rant-card-compact__restaurant">{restaurant.name}</span>
+        <span className="rant-card-compact__restaurant">{name}</span>
         <span className="rant-card-compact__title">{rant.title}</span>
-        <span className="rant-card-compact__date">{formatDate(rant.date)}</span>
+        <span className="rant-card-compact__date">{date}</span>
       </div>
       <div className="rant-card-compact__right">
-        <div className="rant-card-compact__stars">
-          <Stars rating={rant.rating} size={13} />
-        </div>
+        <div className="rant-card-compact__stars"><Stars rating={rant.rating} size={13} /></div>
         <span className="rant-card-compact__arrow"><ArrowIcon /></span>
       </div>
     </Link>
@@ -108,44 +110,54 @@ function RantCardCompact({ rant, restaurant }) {
 }
 
 function RantCardExcerpt({ rant, restaurant }) {
+  const slug  = restaurant?.slug
+  const name  = restaurant?.name  || rant.restaurants?.name  || 'Unknown'
+  const date  = formatDate(rant.created_at || rant.date)
+
   return (
-    <Link to={`/restaurant/${restaurant.slug}`} className="rant-card-excerpt">
+    <Link to={`/restaurant/${slug}`} className="rant-card-excerpt">
       <div className="rant-card-excerpt__top">
         <div>
-          <div className="rant-card-excerpt__restaurant">{restaurant.name}</div>
+          <div className="rant-card-excerpt__restaurant">{name}</div>
           <div className="rant-card-excerpt__title">{rant.title}</div>
         </div>
-        <div className="rant-card-excerpt__stars">
-          <Stars rating={rant.rating} size={14} />
-        </div>
+        <div className="rant-card-excerpt__stars"><Stars rating={rant.rating} size={14} /></div>
       </div>
       <p className="rant-card-excerpt__body">{rant.body}</p>
       <div className="rant-card-excerpt__footer">
-        <span className="rant-card-excerpt__date">{formatDate(rant.date)}</span>
-        <span className="rant-card-excerpt__helpful">{rant.helpfulCount} found this helpful</span>
+        <span className="rant-card-excerpt__date">{date}</span>
+        <span className="rant-card-excerpt__helpful">
+          {rant.helpful_count ?? rant.helpfulCount ?? 0} found this helpful
+        </span>
       </div>
     </Link>
   )
 }
 
 function RantCardFull({ rant, restaurant }) {
+  const slug       = restaurant?.slug
+  const name       = restaurant?.name       || rant.restaurants?.name       || 'Unknown'
+  const coverImage = restaurant?.cover_image || restaurant?.coverImage ||
+                     rant.restaurants?.cover_image || null
+  const cuisine    = restaurant?.cuisine    || rant.restaurants?.cuisine    || ''
+
   return (
-    <Link to={`/restaurant/${restaurant.slug}`} className="rant-card-full">
-      <div className="rant-card-full__image-wrapper">
-        <img src={restaurant.coverImage} alt={restaurant.name} className="rant-card-full__image" loading="lazy" />
-        <div className="rant-card-full__image-overlay">
-          <span className="rant-card-full__image-label">{restaurant.cuisine}</span>
-        </div>
-      </div>
-      <div className="rant-card-full__body">
-        <div className="rant-card-full__restaurant">{restaurant.name}</div>
-        <div className="rant-card-full__top">
-          <h3 className="rant-card-full__title">{rant.title}</h3>
-          <div className="rant-card-full__stars">
-            <Stars rating={rant.rating} size={15} />
+    <Link to={`/restaurant/${slug}`} className="rant-card-full">
+      {coverImage && (
+        <div className="rant-card-full__image-wrapper">
+          <img src={coverImage} alt={name} className="rant-card-full__image" loading="lazy" />
+          <div className="rant-card-full__image-overlay">
+            <span className="rant-card-full__image-label">{cuisine}</span>
           </div>
         </div>
-        <div className="rant-card-full__date">{formatDate(rant.date)}</div>
+      )}
+      <div className="rant-card-full__body">
+        <div className="rant-card-full__restaurant">{name}</div>
+        <div className="rant-card-full__top">
+          <h3 className="rant-card-full__title">{rant.title}</h3>
+          <div className="rant-card-full__stars"><Stars rating={rant.rating} size={15} /></div>
+        </div>
+        <div className="rant-card-full__date">{formatDate(rant.created_at || rant.date)}</div>
       </div>
     </Link>
   )
@@ -157,64 +169,128 @@ const VIEW_MODES = [
   { key: 'full',    label: 'Full',    Icon: ImageIcon },
 ]
 
-const PROFILE_USER_ID = 'u4'
-
-const BANNER_IMAGES = {
-  u1: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1400&q=80',
-  u2: 'https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=1400&q=80',
-  u4: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1400&q=80',
-}
+// ─── ProfilePage ──────────────────────────────────────────────────────────────
 
 export default function ProfilePage() {
   const { user, profile, isLoggedIn } = useAuth()
   const navigate = useNavigate()
-  const [viewMode,    setViewMode]    = useState('excerpt')
-  const [userRants,   setUserRants]   = useState([])
-  const [rantRestaurants, setRantRestaurants] = useState({})
-  const [loading,     setLoading]     = useState(true)
+  const { userId: urlUserId } = useParams()
+
+  const [viewMode,     setViewMode]     = useState('excerpt')
+  const [userRants,    setUserRants]    = useState([])
+  const [viewedProfile, setViewedProfile] = useState(null)
+  const [loading,      setLoading]      = useState(true)
+
+  // Are we viewing our own profile or someone else's?
+  const isOwnProfile = !urlUserId || urlUserId === user?.id
+  const targetUserId = urlUserId || user?.id
 
   useEffect(() => {
-    if (!isLoggedIn) { navigate('/app'); return }
+    if (!targetUserId) {
+      // Not logged in and no userId in URL — go home
+      navigate('/app')
+      return
+    }
+
+    let cancelled = false
 
     async function load() {
       setLoading(true)
-      if (isSupabaseReady()) {
-        const { data: revs } = await supabase
-          .from('reviews')
-          .select(`*, restaurants(id, name, slug, cuisine, cover_image)`)
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false })
-        setUserRants(revs || [])
-      } else {
-        // Mock data fallback
-        const mock = reviews.filter(r => r.userId === 'u4')
-          .sort((a, b) => new Date(b.date) - new Date(a.date))
-        setUserRants(mock)
+      try {
+        if (isSupabaseReady()) {
+          // Load the profile we're viewing
+          const { data: prof } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', targetUserId)
+            .single()
+
+          if (!cancelled && prof) {
+            setViewedProfile(prof)
+          }
+
+          // Load their rants
+          const { data: revs } = await supabase
+            .from('reviews')
+            .select('*, restaurants(id, name, slug, cuisine, cover_image)')
+            .eq('user_id', targetUserId)
+            .order('created_at', { ascending: false })
+
+          if (!cancelled) {
+            setUserRants(revs || [])
+          }
+        } else {
+          // Mock data fallback — use u4 as default
+          const mockUser = mockUsers.find(u => u.id === (urlUserId || 'u4')) || mockUsers[3]
+          if (!cancelled) {
+            setViewedProfile({
+              id:           mockUser.id,
+              username:     mockUser.name,
+              bio:          mockUser.bio,
+              avatar_url:   mockUser.avatar,
+              verified:     mockUser.verified,
+              points:       mockUser.points,
+              account_type: 'consumer',
+              created_at:   mockUser.joinDate,
+            })
+            setUserRants(
+              mockReviews
+                .filter(r => r.userId === mockUser.id)
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+            )
+          }
+        }
+      } catch (err) {
+        console.error('ProfilePage load error:', err)
+      } finally {
+        if (!cancelled) setLoading(false)
       }
-      setLoading(false)
     }
+
     load()
-  }, [user, isLoggedIn, navigate])
+    return () => { cancelled = true }
+  }, [targetUserId, urlUserId, navigate])
 
-  if (loading) return (
-    <div style={{ padding: 'var(--space-16)', textAlign: 'center',
-      fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)',
-      color: 'var(--color-text-secondary)' }}>
-      Loading profile…
-    </div>
-  )
+  if (loading) {
+    return (
+      <div style={{ padding: 'var(--space-16)', textAlign: 'center',
+        fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)',
+        color: 'var(--color-text-secondary)' }}>
+        Loading profile…
+      </div>
+    )
+  }
 
-  // Use real profile data
-  const displayName  = profile?.username   || user?.email?.split('@')[0] || 'User'
-  const avatarUrl    = profile?.avatar_url || null
-  const bannerUrl    = profile?.banner_url || null
-  const isVerified   = profile?.verified   || false
-  const points       = profile?.points     || 0
-  const joinYear     = new Date(user?.created_at || Date.now()).getFullYear()
-  const reviewCount  = userRants.length
-  const bio          = profile?.bio        || null
+  // Use the viewed profile, falling back to the auth profile for own page
+  const displayProfile = viewedProfile || (isOwnProfile ? profile : null)
+
+  if (!displayProfile) {
+    return (
+      <div style={{ padding: 'var(--space-16)', textAlign: 'center' }}>
+        <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--color-text-primary)',
+          marginBottom: 'var(--space-4)' }}>Profile not found.</h2>
+        <button onClick={() => navigate('/app')}
+          style={{ color: 'var(--color-accent)', fontFamily: 'var(--font-mono)',
+            background: 'none', border: 'none', cursor: 'pointer' }}>
+          ← Back to listings
+        </button>
+      </div>
+    )
+  }
+
+  const displayName  = displayProfile.username   || user?.email?.split('@')[0] || 'User'
+  const avatarUrl    = displayProfile.avatar_url || null
+  const bannerUrl    = displayProfile.banner_url || null
+  const isVerified   = displayProfile.verified   || false
+  const points       = displayProfile.points     || 0
+  const bio          = displayProfile.bio        || null
+  const joinYear     = displayProfile.created_at
+    ? new Date(displayProfile.created_at).getFullYear()
+    : new Date().getFullYear()
+
   return (
     <>
+      {/* Banner */}
       <div className={`profile-banner${!bannerUrl ? ' profile-banner--default' : ''}`}>
         {bannerUrl && (
           <>
@@ -224,10 +300,20 @@ export default function ProfilePage() {
         )}
       </div>
 
+      {/* Header */}
       <div className="profile-header">
         <div className="profile-header__avatar-row">
           <div className="profile-header__avatar-wrapper">
-            <img src={avatarUrl} alt={displayName} className="profile-header__avatar" />
+            {avatarUrl
+              ? <img src={avatarUrl} alt={displayName} className="profile-header__avatar" />
+              : <div className="profile-header__avatar"
+                  style={{ background: 'var(--color-bg-elevated)', display: 'flex',
+                    alignItems: 'center', justifyContent: 'center',
+                    fontSize: '2rem', fontWeight: 900, color: 'var(--color-text-secondary)',
+                    fontFamily: 'var(--font-display)' }}>
+                  {displayName[0]?.toUpperCase()}
+                </div>
+            }
             {isVerified && (
               <>
                 <div className="profile-header__verified-ring" />
@@ -235,9 +321,11 @@ export default function ProfilePage() {
               </>
             )}
           </div>
-          <div className="profile-header__actions">
-            <button className="profile-header__edit-btn">Edit profile</button>
-          </div>
+          {isOwnProfile && (
+            <div className="profile-header__actions">
+              <button className="profile-header__edit-btn">Edit profile</button>
+            </div>
+          )}
         </div>
 
         <div className="profile-header__identity">
@@ -253,7 +341,7 @@ export default function ProfilePage() {
 
         <div className="profile-stats">
           <div className="profile-stats__item">
-            <span className="profile-stats__value">{reviewCount}</span>
+            <span className="profile-stats__value">{userRants.length}</span>
             <span className="profile-stats__label">Rants</span>
           </div>
           {isVerified && (
@@ -275,24 +363,22 @@ export default function ProfilePage() {
         </div>
       </div>
 
+      {/* Feed */}
       <div className="profile-feed">
         <div className="profile-feed__toolbar">
           <h2 className="profile-feed__title">
             Rants
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)', fontWeight: 400, marginLeft: 'var(--space-3)' }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)',
+              color: 'var(--color-text-secondary)', fontWeight: 400, marginLeft: 'var(--space-3)' }}>
               {userRants.length}
             </span>
           </h2>
           <div className="profile-feed__controls">
             <div className="view-toggle" role="group" aria-label="Feed view style">
               {VIEW_MODES.map(({ key, label, Icon }) => (
-                <button
-                  key={key}
+                <button key={key} title={label}
                   className={`view-toggle__btn${viewMode === key ? ' view-toggle__btn--active' : ''}`}
-                  onClick={() => setViewMode(key)}
-                  aria-pressed={viewMode === key}
-                  title={label}
-                >
+                  onClick={() => setViewMode(key)} aria-pressed={viewMode === key}>
                   <Icon />
                 </button>
               ))}
@@ -305,8 +391,11 @@ export default function ProfilePage() {
         ) : (
           <div key={viewMode}>
             {userRants.map((rant, i) => {
-              const restaurant = rant.restaurants || restaurants.find(r => r.id === rant.restaurantId)
-              if (!restaurant) return null
+              // Handle both Supabase nested shape and mock data shape
+              const restaurant = rant.restaurants
+                || mockRestaurants.find(r => r.id === rant.restaurantId)
+                || null
+
               return (
                 <div key={rant.id} style={{ animationDelay: `${i * 0.05}s` }}>
                   {viewMode === 'compact' && <RantCardCompact rant={rant} restaurant={restaurant} />}

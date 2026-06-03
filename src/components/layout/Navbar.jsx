@@ -249,13 +249,13 @@ export default function Navbar() {
                         </>
                       )}
                       <div className="navbar__dropdown-divider" role="separator" />
-                      <button
-                        className="navbar__dropdown-item navbar__dropdown-item--danger"
-                        role="menuitem"
-                        onClick={handleSignOut}
-                      >
-                        <SignOutIcon /> Sign out
-                      </button>
+                        <button
+                          className="navbar__dropdown-item navbar__dropdown-item--danger"
+                          role="menuitem"
+                          onClick={handleSignOut}
+                        >
+                          <SignOutIcon /> Sign out
+                        </button>
                     </div>
                   </div>
                 </div>

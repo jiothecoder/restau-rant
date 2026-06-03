@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import '../styles/coming-soon.css'
 import { joinWaitlist, isSupabaseReady } from '../services/supabase'
+import '../styles/coming-soon.css'
 
 // ─── Shared nav ───────────────────────────────────────────────────────────────
 
@@ -87,7 +87,7 @@ async function handleSubmit(e) {
     }
     setDone(true)
   } catch (err) {
-    console.error('Waitlist catch:', err)
+    console.error('Waitlist error:', err)
     setDone(true)
   } finally {
     setLoading(false)
