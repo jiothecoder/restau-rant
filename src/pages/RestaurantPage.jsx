@@ -4,6 +4,7 @@ import { restaurants } from '../data/restaurants'
 import { reviews } from '../data/reviews'
 import WriteRantModal from '../components/ui/WriteRantModal'
 import './RestaurantPage.css'
+import { supabase, isSupabaseReady, logRestaurantView } from '../services/supabase'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -124,30 +125,43 @@ function Lightbox({ src, onClose }) {
 
 function ReviewCard({ review, onPhotoClick }) {
   const {
+    id: reviewId,
     userId, userName, userAvatar, userVerified, userPoints,
     rating, title, body, photos, ratings, helpfulCount, date,
   } = review
+
+  // Handle both Supabase shape and mock data shape
+  const displayName    = review.profiles?.username    || userName    || 'Anonymous'
+  const displayAvatar  = review.profiles?.avatar_url  || userAvatar  || null
+  const displayVerified = review.profiles?.verified   || userVerified || false
+  const displayPoints  = review.profiles?.points      || userPoints  || 0
+  const displayDate    = review.created_at
+    ? new Date(review.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    : formatDate(date)
+  const displayRating  = review.food_rating !== undefined
+    ? { food: review.food_rating, service: review.service_rating, ambiance: review.ambiance_rating, value: review.value_rating }
+    : ratings
 
   return (
     <article className="review-card">
       <div className="review-card__header">
         <div className="review-card__user">
           <img
-            src={userAvatar}
-            alt={userName}
-            className={`review-card__avatar${userVerified ? ' review-card__avatar--verified' : ''}`}
+            src={displayAvatar}
+            alt={displayName}
+            className={`review-card__avatar${displayVerified ? ' review-card__avatar--verified' : ''}`}
           />
           <div className="review-card__user-info">
             <div className="review-card__user-name">
-              {userName}
-              {userVerified && (
+              {displayName}
+              {displayVerified && (
                 <span className="review-card__verified-badge">Verified</span>
               )}
               <span className="review-card__ranter-badge">RANTER</span>
             </div>
-            {userVerified && (
+            {displayVerified && (
               <div className="review-card__user-points">
-                <span>{userPoints.toLocaleString()} pts</span>
+                <span>{displayPoints.toLocaleString()} pts</span>
               </div>
             )}
               <Link
@@ -436,8 +450,8 @@ function GalleryTab({ restaurant, restaurantReviews, onPhotoClick }) {
         src,
         source: 'ranter',
         date: review.date,
-        points: review.userPoints || 0,
-        userName: review.userName,
+        points: review.displayPoints || 0,
+        displayName: review.displayName,
       }))
     ),
     // Kitchen photos
@@ -446,7 +460,7 @@ function GalleryTab({ restaurant, restaurantReviews, onPhotoClick }) {
       source: 'kitchen',
       date: '2024-01-01', // restaurant photos don't have dates in mock data
       points: 0,
-      userName: restaurant.name,
+      displayName: restaurant.name,
     })),
   ]
 
@@ -508,12 +522,12 @@ function GalleryTab({ restaurant, restaurantReviews, onPhotoClick }) {
               onClick={() => onPhotoClick(photo.src)}
               role="button"
               tabIndex={0}
-              aria-label={`View photo by ${photo.userName}`}
+              aria-label={`View photo by ${photo.displayName}`}
               onKeyDown={e => e.key === 'Enter' && onPhotoClick(photo.src)}
             >
               <img
                 src={photo.src}
-                alt={`Photo by ${photo.userName}`}
+                alt={`Photo by ${photo.displayName}`}
                 className="gallery-item__image"
                 loading="lazy"
               />
@@ -546,8 +560,49 @@ export default function RestaurantPage() {
   const [activeTab, setActiveTab]     = useState('rants')
   const [lightboxSrc, setLightboxSrc] = useState(null)
 
-  const restaurant        = restaurants.find(r => r.slug === slug)
-  const restaurantReviews = reviews.filter(r => r.restaurantId === restaurant?.id)
+const [restaurant,        setRestaurant]        = useState(null)
+const [restaurantReviews, setRestaurantReviews] = useState([])
+const [pageLoading,       setPageLoading]       = useState(true)
+
+useEffect(() => {
+  async function load() {
+    setPageLoading(true)
+    if (isSupabaseReady()) {
+      const { data: rest } = await supabase
+        .from('restaurants')
+        .select('*')
+        .eq('slug', slug)
+        .single()
+      if (rest) {
+        setRestaurant(rest)
+        const { data: revs } = await supabase
+          .from('reviews')
+          .select(`*, profiles(id, username, avatar_url, verified, points)`)
+          .eq('restaurant_id', rest.id)
+          .order('created_at', { ascending: false })
+        setRestaurantReviews(revs || [])
+        logRestaurantView(rest.id)
+      }
+    } else {
+      // Fall back to mock data
+      const mock = restaurants.find(r => r.slug === slug)
+      setRestaurant(mock || null)
+      setRestaurantReviews(reviews.filter(r => r.restaurantId === mock?.id))
+    }
+    setPageLoading(false)
+  }
+  load()
+}, [slug])
+
+if (pageLoading) {
+  return (
+    <div style={{ padding: 'var(--space-16)', textAlign: 'center',
+      fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)',
+      color: 'var(--color-text-secondary)' }}>
+      Loading…
+    </div>
+  )
+}
   const [showRantModal, setShowRantModal] = useState(false)
 
   // Count photos for gallery tab badge

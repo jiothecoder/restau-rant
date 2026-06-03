@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { users } from '../data/users'
-import { reviews } from '../data/reviews'
 import { restaurants } from '../data/restaurants'
+import { useAuth } from '../context/AuthContext'
+import { supabase, isSupabaseReady } from '../services/supabase'
+import { useNavigate } from 'react-router-dom'
+import { reviews } from '../data/reviews' // fallback only
 import './ProfilePage.css'
 
 function StarIcon({ filled, size = 14 }) {
@@ -163,24 +166,59 @@ const BANNER_IMAGES = {
 }
 
 export default function ProfilePage() {
-  const [viewMode, setViewMode] = useState('excerpt')
+  const { user, profile, isLoggedIn } = useAuth()
+  const navigate = useNavigate()
+  const [viewMode,    setViewMode]    = useState('excerpt')
+  const [userRants,   setUserRants]   = useState([])
+  const [rantRestaurants, setRantRestaurants] = useState({})
+  const [loading,     setLoading]     = useState(true)
 
-  const user = users.find(u => u.id === PROFILE_USER_ID)
-  if (!user) return null
+  useEffect(() => {
+    if (!isLoggedIn) { navigate('/app'); return }
 
-  const userRants = reviews
-    .filter(r => r.userId === user.id)
-    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    async function load() {
+      setLoading(true)
+      if (isSupabaseReady()) {
+        const { data: revs } = await supabase
+          .from('reviews')
+          .select(`*, restaurants(id, name, slug, cuisine, cover_image)`)
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+        setUserRants(revs || [])
+      } else {
+        // Mock data fallback
+        const mock = reviews.filter(r => r.userId === 'u4')
+          .sort((a, b) => new Date(b.date) - new Date(a.date))
+        setUserRants(mock)
+      }
+      setLoading(false)
+    }
+    load()
+  }, [user, isLoggedIn, navigate])
 
-  const bannerImage = BANNER_IMAGES[user.id] || null
-  const joinYear = new Date(user.joinDate + 'T00:00:00').getFullYear()
+  if (loading) return (
+    <div style={{ padding: 'var(--space-16)', textAlign: 'center',
+      fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)',
+      color: 'var(--color-text-secondary)' }}>
+      Loading profile…
+    </div>
+  )
 
+  // Use real profile data
+  const displayName  = profile?.username   || user?.email?.split('@')[0] || 'User'
+  const avatarUrl    = profile?.avatar_url || null
+  const bannerUrl    = profile?.banner_url || null
+  const isVerified   = profile?.verified   || false
+  const points       = profile?.points     || 0
+  const joinYear     = new Date(user?.created_at || Date.now()).getFullYear()
+  const reviewCount  = userRants.length
+  const bio          = profile?.bio        || null
   return (
     <>
-      <div className={`profile-banner${!bannerImage ? ' profile-banner--default' : ''}`}>
-        {bannerImage && (
+      <div className={`profile-banner${!bannerUrl ? ' profile-banner--default' : ''}`}>
+        {bannerUrl && (
           <>
-            <img src={bannerImage} alt="Profile banner" className="profile-banner__image" />
+            <img src={bannerUrl} alt="Profile banner" className="profile-banner__image" />
             <div className="profile-banner__overlay" />
           </>
         )}
@@ -189,8 +227,8 @@ export default function ProfilePage() {
       <div className="profile-header">
         <div className="profile-header__avatar-row">
           <div className="profile-header__avatar-wrapper">
-            <img src={user.avatar} alt={user.name} className="profile-header__avatar" />
-            {user.verified && (
+            <img src={avatarUrl} alt={displayName} className="profile-header__avatar" />
+            {isVerified && (
               <>
                 <div className="profile-header__verified-ring" />
                 <div className="profile-header__verified-dot"><CheckIcon /></div>
@@ -204,30 +242,30 @@ export default function ProfilePage() {
 
         <div className="profile-header__identity">
           <div className="profile-header__username">
-            {user.name}
+            {displayName}
             <span className="profile-header__ranter-badge">RANTER</span>
-            {user.verified && <span className="profile-header__verified-badge">Verified</span>}
+            {isVerified && <span className="profile-header__verified-badge">Verified</span>}
           </div>
-          <p className={`profile-header__bio${!user.bio ? ' profile-header__bio--empty' : ''}`}>
-            {user.bio || 'No bio yet.'}
+          <p className={`profile-header__bio${!bio ? ' profile-header__bio--empty' : ''}`}>
+            {bio || 'No bio yet.'}
           </p>
         </div>
 
         <div className="profile-stats">
           <div className="profile-stats__item">
-            <span className="profile-stats__value">{user.reviewCount}</span>
+            <span className="profile-stats__value">{reviewCount}</span>
             <span className="profile-stats__label">Rants</span>
           </div>
-          {user.verified && (
+          {isVerified && (
             <div className="profile-stats__item">
               <span className="profile-stats__value profile-stats__value--accent">
-                {user.points.toLocaleString()}
+                {points.toLocaleString()}
               </span>
               <span className="profile-stats__label">Points</span>
             </div>
           )}
           <div className="profile-stats__item">
-            <span className="profile-stats__value">{user.verified ? 'Verified' : 'Unverified'}</span>
+            <span className="profile-stats__value">{isVerified ? 'Verified' : 'Unverified'}</span>
             <span className="profile-stats__label">Status</span>
           </div>
           <div className="profile-stats__item">
@@ -267,7 +305,7 @@ export default function ProfilePage() {
         ) : (
           <div key={viewMode}>
             {userRants.map((rant, i) => {
-              const restaurant = restaurants.find(r => r.id === rant.restaurantId)
+              const restaurant = rant.restaurants || restaurants.find(r => r.id === rant.restaurantId)
               if (!restaurant) return null
               return (
                 <div key={rant.id} style={{ animationDelay: `${i * 0.05}s` }}>
@@ -279,10 +317,6 @@ export default function ProfilePage() {
             })}
           </div>
         )}
-
-        <div style={{ marginTop: 'var(--space-8)', padding: 'var(--space-4)', border: '1px dashed var(--color-border)', borderRadius: 'var(--radius-md)', fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)' }}>
-          DEV NOTE — Previewing "{user.name}". Change PROFILE_USER_ID in ProfilePage.jsx to switch users. Try u1 for more rants.
-        </div>
       </div>
     </>
   )
