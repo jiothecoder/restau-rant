@@ -26,6 +26,7 @@ export const supabase = (supabaseUrl && supabaseKey)
         persistSession:     true,
         autoRefreshToken:   true,
         detectSessionInUrl: true,
+        flowType:           'implicit',
       },
       global: {
         headers: {
@@ -60,7 +61,11 @@ export async function signIn({ email, password }) {
 
 export async function signOut() {
   if (!supabase) return
-  return supabase.auth.signOut()
+  try {
+    await supabase.auth.signOut({ scope: 'local' })
+  } catch (err) {
+    console.warn('Sign out error (safe to ignore):', err.message)
+  }
 }
 
 export async function resetPassword(email) {
