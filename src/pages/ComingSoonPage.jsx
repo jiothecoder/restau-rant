@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../styles/coming-soon.css'
-import { isSupabaseReady } from '../services/supabase'
+import { joinWaitlist, isSupabaseReady } from '../services/supabase'
 
 // ─── Shared nav ───────────────────────────────────────────────────────────────
 
@@ -80,16 +80,15 @@ async function handleSubmit(e) {
   setLoading(true)
   try {
     if (isSupabaseReady()) {
-      const { joinWaitlist } = await import('../services/supabase')
       const { error } = await joinWaitlist(email.trim(), type)
-      if (error && !error.message.includes('duplicate')) {
-        console.error('Waitlist error:', error)
+      if (error && !error.message?.includes('duplicate')) {
+        console.error('Waitlist error:', error.message)
       }
     }
     setDone(true)
   } catch (err) {
-    console.error(err)
-    setDone(true) // Still show success to user
+    console.error('Waitlist catch:', err)
+    setDone(true)
   } finally {
     setLoading(false)
   }
