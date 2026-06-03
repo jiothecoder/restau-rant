@@ -19,6 +19,11 @@ export const supabase = (supabaseUrl && supabaseKey)
         autoRefreshToken:   true,
         detectSessionInUrl: true,
       },
+      global: {
+        headers: {
+          'apikey': supabaseKey,
+        },
+      },
     })
   : null
 
