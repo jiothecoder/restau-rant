@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { signOut } from '../../services/supabase'
 import AuthModal from '../ui/AuthModal'
+import { supabase } from '../../services/supabase'
 import './Navbar.css'
 
 // ─── Icons (inline SVG — no dependency needed) ───────────────────────────────
@@ -126,11 +126,18 @@ export default function Navbar() {
     }
   }
 
-  async function handleSignOut() {
-    setDropdownOpen(false)
-    await signOut()
-    navigate('/')
+async function handleSignOut() {
+  console.log('sign out clicked')
+  setDropdownOpen(false)
+  try {
+    if (supabase) {
+      await supabase.auth.signOut({ scope: 'local' })
+    }
+  } catch (err) {
+    console.warn('Sign out:', err.message)
   }
+  navigate('/')
+}
 
   function openSignIn() { setAuthMode('signin'); setShowAuth(true) }
   function openSignUp() { setAuthMode('signup'); setShowAuth(true) }
