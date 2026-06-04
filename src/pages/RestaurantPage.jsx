@@ -705,7 +705,22 @@ export default function RestaurantPage() {
 
       {/* Write rant modal */}
       {showRantModal && (
-        <WriteRantModal restaurant={restaurant} onClose={() => setShowRantModal(false)} />
+        <WriteRantModal
+          restaurant={restaurant}
+          onClose={() => setShowRantModal(false)}
+          onRantSubmitted={() => {
+            setShowRantModal(false)
+            // Reload reviews
+            supabase
+              .from('reviews')
+              .select('*, profiles(id, username, avatar_url, verified, points)')
+              .eq('restaurant_id', restaurant.id)
+              .order('created_at', { ascending: false })
+              .then(({ data }) => {
+                if (data) setRestaurantReviews(data)
+              })
+          }}
+        />
       )}
     </>
   )
