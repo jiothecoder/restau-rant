@@ -705,10 +705,14 @@ export default function RestaurantPage() {
 
       {/* Write rant modal */}
       {showRantModal && (
+<<<<<<< HEAD
         <WriteRantModal
           restaurant={restaurant}
           onClose={() => setShowRantModal(false)}
         />
+=======
+        <WriteRantModal restaurant={restaurant} onClose={() => setShowRantModal(false)} />
+>>>>>>> parent of c7d0524 (Bug fixing RANT writing)
       )}
     </>
   )

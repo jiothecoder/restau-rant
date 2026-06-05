@@ -11,7 +11,6 @@ import RestaurantSubmitPage from './pages/RestaurantSubmitPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import ForFoodiesPage from './pages/ForFoodiesPage'
 import ForRestaurantsPage from './pages/ForRestaurantsPage'
-import AuthResetPage from './pages/AuthResetPage'
 
 function App() {
   return (
@@ -24,7 +23,6 @@ function App() {
 
       {/* ── Auth callback (no navbar) ── */}
       <Route path="/auth/callback"   element={<AuthCallbackPage />} />
-      <Route path="/auth/reset"    element={<AuthResetPage />} />
 
       {/* ── Full app ── */}
       <Route path="/*" element={

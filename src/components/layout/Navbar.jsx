@@ -127,6 +127,7 @@ export default function Navbar() {
   }
 
 async function handleSignOut() {
+  console.log('sign out clicked')
   setDropdownOpen(false)
   try {
     if (supabase) {
