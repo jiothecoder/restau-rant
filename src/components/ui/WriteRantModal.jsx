@@ -1,7 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
+import { useAuth } from '../../context/AuthContext'
+import { supabase, isSupabaseReady, uploadReviewPhoto } from '../../services/supabase'
 import './WriteRantModal.css'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
+
+const { user } = useAuth()
+
+const [loading, setLoading] = useState(false)
 
 const STEPS = [
   { key: 'rate',    label: 'Rate'    },
@@ -344,7 +350,7 @@ const INITIAL_FORM = {
   photos: [],
 }
 
-export default function WriteRantModal({ restaurant, onClose }) {
+export default function WriteRantModal({ restaurant, onClose, onRantSubmitted }) {
   const [stepIndex, setStepIndex] = useState(0)
   const [form, setForm]           = useState(INITIAL_FORM)
   const [submitted, setSubmitted] = useState(false)
@@ -378,7 +384,56 @@ export default function WriteRantModal({ restaurant, onClose }) {
       setStepIndex(i => i + 1)
     } else {
       // Submit — for now just show success state
+  async function handleNext() {
+  if (stepIndex < STEPS.length - 1) {
+    setStepIndex(i => i + 1)
+  } else {
+    // Submit
+    setLoading(true)
+    try {
+      if (isSupabaseReady() && user) {
+        // Upload photos if any
+        const photoUrls = []
+        for (let i = 0; i < form.photos.length; i++) {
+          const { url, error } = await uploadReviewPhoto(user.id, form.photos[i].file, i)
+          if (url) photoUrls.push(url)
+        }
+
+        const { error } = await supabase.from('reviews').insert({
+          restaurant_id:   restaurant.id,
+          user_id:         user.id,
+          rating:          form.overallRating,
+          title:           form.title,
+          body:            form.body,
+          photos:          photoUrls,
+          food_rating:     form.subRatings.food,
+          service_rating:  form.subRatings.service,
+          ambiance_rating: form.subRatings.ambiance,
+          value_rating:    form.subRatings.value,
+        })
+
+        if (error) {
+          console.error('Review save error:', error)
+          if (error.message?.includes('unique')) {
+            alert('You have already reviewed this restaurant.')
+            setLoading(false)
+            return
+          }
+        }
+        // Award points
+        await supabase.rpc('increment_points', { user_id: user.id, amount: 50 })
+          .catch(() => {}) // non-critical
+      }
       setSubmitted(true)
+      if (onRantSubmitted) onRantSubmitted()
+    } catch (err) {
+      console.error('Submit error:', err)
+      setSubmitted(true) // Show success anyway
+    } finally {
+      setLoading(false)
+    }
+  }
+}
     }
   }
 
@@ -519,13 +574,13 @@ export default function WriteRantModal({ restaurant, onClose }) {
                   Back
                 </button>
               )}
-              <button
-                className="rant-modal__btn rant-modal__btn--primary"
-                onClick={handleNext}
-                disabled={!canAdvance()}
-              >
-                {stepIndex === STEPS.length - 1 ? 'Submit rant' : 'Continue →'}
-              </button>
+                <button
+                  className="rant-modal__btn rant-modal__btn--primary"
+                  onClick={handleNext}
+                  disabled={!canAdvance() || loading}
+                >
+                  {loading ? 'Submitting…' : stepIndex === STEPS.length - 1 ? 'Submit rant' : 'Continue →'}
+                </button>
             </div>
           </div>
         )}

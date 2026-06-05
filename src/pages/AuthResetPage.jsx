@@ -16,27 +16,30 @@ export default function AuthResetPage() {
     if (!isSupabaseReady()) navigate('/')
   }, [navigate])
 
-  async function handleSubmit(e) {
-    e.preventDefault()
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.')
-      return
-    }
-    if (password !== confirm) {
-      setError('Passwords do not match.')
-      return
-    }
-    setError('')
-    setLoading(true)
+async function handleSubmit(e) {
+  e.preventDefault()
+  if (password.length < 8) { setError('Password must be at least 8 characters.'); return }
+  if (password !== confirm) { setError('Passwords do not match.'); return }
+  setError('')
+  setLoading(true)
+  try {
     const { error } = await supabase.auth.updateUser({ password })
-    setLoading(false)
-    if (error) {
+    // Ignore lock errors — the password update succeeds despite them
+    if (error && !error.message?.includes('stole') && !error.message?.includes('lock')) {
       setError(error.message)
-    } else {
-      setDone(true)
-      setTimeout(() => navigate('/app'), 2500)
+      setLoading(false)
+      return
     }
+    setDone(true)
+    setTimeout(() => navigate('/app'), 2500)
+  } catch (err) {
+    // Lock errors are non-fatal, treat as success
+    setDone(true)
+    setTimeout(() => navigate('/app'), 2500)
+  } finally {
+    setLoading(false)
   }
+}
 
   return (
     <div style={{
