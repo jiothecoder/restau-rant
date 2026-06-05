@@ -3,7 +3,6 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { restaurants as mockRestaurants } from '../data/restaurants'
 import { reviews as mockReviews } from '../data/reviews'
 import { supabase, isSupabaseReady, logRestaurantView } from '../services/supabase'
-import { useAuth } from '../context/AuthContext'
 import WriteRantModal from '../components/ui/WriteRantModal'
 import './RestaurantPage.css'
 
@@ -81,8 +80,6 @@ function ThumbsUpIcon() {
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const { user } = useAuth()
 
 function PriceDisplay({ range }) {
   return (
@@ -711,16 +708,6 @@ export default function RestaurantPage() {
         <WriteRantModal
           restaurant={restaurant}
           onClose={() => setShowRantModal(false)}
-          user={user}
-          onRantSubmitted={() => {
-            setShowRantModal(false)
-            supabase
-              .from('reviews')
-              .select('*, profiles(id, username, avatar_url, verified, points)')
-              .eq('restaurant_id', restaurant.id)
-              .order('created_at', { ascending: false })
-              .then(({ data }) => { if (data) setRestaurantReviews(data) })
-          }}
         />
       )}
     </>
