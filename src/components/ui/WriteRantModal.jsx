@@ -1,11 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import { useAuth } from '../../context/AuthContext'
 import { supabase, isSupabaseReady, uploadReviewPhoto } from '../../services/supabase'
 import './WriteRantModal.css'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-
-const { user } = useAuth()
 
 const [loading, setLoading] = useState(false)
 
@@ -350,7 +347,7 @@ const INITIAL_FORM = {
   photos: [],
 }
 
-export default function WriteRantModal({ restaurant, onClose, onRantSubmitted }) {
+export default function WriteRantModal({ restaurant, onClose, onRantSubmitted, user }) {
   const [stepIndex, setStepIndex] = useState(0)
   const [form, setForm]           = useState(INITIAL_FORM)
   const [submitted, setSubmitted] = useState(false)
