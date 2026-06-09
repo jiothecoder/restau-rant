@@ -346,7 +346,7 @@ const INITIAL_FORM = {
   photos: [],
 }
 
-export default function WriteRantModal({ restaurant, onClose }) {
+export default function WriteRantModal({ restaurant, onClose, onSuccess }) {
   const { user } = useAuth()
   const [stepIndex, setStepIndex] = useState(0)
   const [form, setForm]           = useState(INITIAL_FORM)
@@ -409,8 +409,9 @@ export default function WriteRantModal({ restaurant, onClose }) {
       }
 
       if (isSupabaseReady()) {
-        const { error: dbErr } = await createReview(review)
+        const { data: newReview, error: dbErr } = await createReview(review)
         if (dbErr) throw new Error(dbErr.message)
+        if (newReview && onSuccess) onSuccess(newReview)
       }
 
       setSubmitted(true)

@@ -540,7 +540,7 @@ const TABS = [
 export default function RestaurantPage() {
   const { slug }     = useParams()
   const navigate     = useNavigate()
-  const { isLoggedIn } = useAuth()
+  const { isLoggedIn, user, displayName, avatarUrl } = useAuth()
 
   const [activeTab,         setActiveTab]         = useState('rants')
   const [lightboxSrc,       setLightboxSrc]       = useState(null)
@@ -555,6 +555,10 @@ export default function RestaurantPage() {
 
     async function load() {
       setLoading(true)
+      // Safety valve — never stay stuck loading forever
+      const safetyTimer = setTimeout(() => {
+        if (!cancelled) setLoading(false)
+      }, 10000)
       try {
         if (isSupabaseReady()) {
           const { data: rest, error: restErr } = await supabase
@@ -566,11 +570,15 @@ export default function RestaurantPage() {
           if (!cancelled) {
             if (rest && !restErr) {
               setRestaurant(rest)
-              const { data: revs } = await supabase
+              // !user_id tells PostgREST which FK to follow —
+              // without it, the indirect path reviews→restaurants→profiles
+              // (via claimed_by) creates ambiguity and the query silently returns null
+              const { data: revs, error: revErr } = await supabase
                 .from('reviews')
-                .select('*, profiles(id, username, avatar_url, verified, points)')
+                .select('*, profiles!user_id(id, username, avatar_url, verified, points)')
                 .eq('restaurant_id', rest.id)
                 .order('created_at', { ascending: false })
+              if (revErr) console.error('Reviews fetch error:', revErr)
               if (!cancelled) {
                 setRestaurantReviews(revs || [])
               }
@@ -599,6 +607,7 @@ export default function RestaurantPage() {
           setRestaurantReviews(mock ? mockReviews.filter(r => r.restaurantId === mock.id) : [])
         }
       } finally {
+        clearTimeout(safetyTimer)
         if (!cancelled) setLoading(false)
       }
     }
@@ -738,6 +747,21 @@ export default function RestaurantPage() {
         <WriteRantModal
           restaurant={restaurant}
           onClose={() => setShowRantModal(false)}
+          onSuccess={newReview => {
+            // Supabase insert response doesn't include the profiles join,
+            // so stitch in the current user's data so ReviewCard renders correctly
+            const enriched = {
+              ...newReview,
+              profiles: {
+                id:         user?.id,
+                username:   displayName,
+                avatar_url: avatarUrl,
+                verified:   false,
+                points:     0,
+              },
+            }
+            setRestaurantReviews(prev => [enriched, ...prev])
+          }}
         />
       )}
 
