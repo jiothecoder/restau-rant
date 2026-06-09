@@ -241,9 +241,18 @@ export async function logRestaurantView(restaurantId, viewerCity = null) {
 
 export async function joinWaitlist(email, type) {
   if (!supabase) return { error: { message: 'Supabase not configured' } }
-  return supabase
+  const result = await supabase
     .from('waitlist')
     .insert({ email, type })
+
+  // Fire confirmation email — non-blocking, failure won't affect the signup
+  if (!result.error) {
+    supabase.functions
+      .invoke('send-waitlist-email', { body: { email, type } })
+      .catch(err => console.warn('Waitlist email error:', err))
+  }
+
+  return result
 }
 
 
