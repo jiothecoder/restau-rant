@@ -9,6 +9,7 @@ import {
   getRestaurantViewsLast30Days,
   respondToReview,
   isSupabaseReady,
+  supabase,
 } from '../services/supabase'
 import './DashboardPage.css'
 
@@ -195,11 +196,14 @@ export default function DashboardPage() {
   const { user, profile, isLoggedIn, isBusiness, loading } = useAuth()
   const navigate = useNavigate()
 
-  const [activeTab,   setActiveTab]   = useState('overview')
-  const [restaurant,  setRestaurant]  = useState(null)
-  const [reviews,     setReviews]     = useState([])
-  const [viewsData,   setViewsData]   = useState([])
-  const [dataLoading, setDataLoading] = useState(true)
+  const [activeTab,    setActiveTab]    = useState('overview')
+  const [restaurant,   setRestaurant]   = useState(null)
+  const [reviews,      setReviews]      = useState([])
+  const [viewsData,    setViewsData]    = useState([])
+  const [dataLoading,  setDataLoading]  = useState(true)
+  const [listingForm,  setListingForm]  = useState(null)   // populated when restaurant loads
+  const [listingSaving, setListingSaving] = useState(false)
+  const [listingSaved,  setListingSaved]  = useState(false)
 
   // Redirect if not logged in
   useEffect(() => {
@@ -218,6 +222,7 @@ export default function DashboardPage() {
         const { data: rest } = await getRestaurantByOwner(user.id)
         if (rest) {
           setRestaurant(rest)
+          setListingForm({ name: rest.name || '', cuisine: rest.cuisine || '', address: rest.address || '', phone: rest.phone || '', website: rest.website || '' })
           const { data: revs }  = await getReviewsByRestaurant(rest.id)
           const { data: views } = await getRestaurantViewsLast30Days(rest.id)
           setReviews(revs || [])
@@ -228,6 +233,7 @@ export default function DashboardPage() {
         const mockRest = mockRestaurants.find(r => r.claimed)
         if (mockRest) {
           setRestaurant(mockRest)
+          setListingForm({ name: mockRest.name || '', cuisine: mockRest.cuisine || '', address: mockRest.address || '', phone: mockRest.phone || '', website: mockRest.website || '' })
           setReviews(mockReviews.filter(r => r.restaurantId === mockRest.id))
           setViewsData(mockViewsData())
         }
@@ -515,26 +521,27 @@ export default function DashboardPage() {
         )}
 
         {/* ── Listing Info tab ── */}
-        {activeTab === 'listing' && (
+        {activeTab === 'listing' && listingForm && (
           <div className="dashboard-panel">
             <div className="dashboard-panel__header">
               <span className="dashboard-panel__title">Listing Info</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
               {[
-                { label: 'Restaurant name', value: restaurant.name },
-                { label: 'Cuisine',         value: restaurant.cuisine },
-                { label: 'Address',         value: restaurant.address },
-                { label: 'Phone',           value: restaurant.phone },
-                { label: 'Website',         value: restaurant.website },
-              ].map(({ label, value }) => (
-                <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+                { key: 'name',    label: 'Restaurant name' },
+                { key: 'cuisine', label: 'Cuisine'         },
+                { key: 'address', label: 'Address'         },
+                { key: 'phone',   label: 'Phone'           },
+                { key: 'website', label: 'Website'         },
+              ].map(({ key, label }) => (
+                <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                   <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>
                     {label}
                   </label>
                   <input
                     type="text"
-                    defaultValue={value || ''}
+                    value={listingForm[key]}
+                    onChange={e => setListingForm(f => ({ ...f, [key]: e.target.value }))}
                     style={{
                       height: '40px', background: 'var(--color-bg-elevated)',
                       border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)',
@@ -546,19 +553,46 @@ export default function DashboardPage() {
                   />
                 </div>
               ))}
-              <div style={{ paddingTop: 'var(--space-2)' }}>
-                <button style={{
-                  height: '40px', padding: '0 var(--space-6)',
-                  background: 'var(--color-accent)', color: 'var(--color-text-inverse)',
-                  fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)', fontWeight: 700,
-                  border: 'none', borderRadius: '999px', cursor: 'pointer',
-                }}>
-                  Save changes
+              <div style={{ paddingTop: 'var(--space-2)', display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
+                <button
+                  disabled={listingSaving}
+                  onClick={async () => {
+                    if (!restaurant?.id || !isSupabaseReady()) return
+                    setListingSaving(true)
+                    setListingSaved(false)
+                    const { error } = await supabase
+                      .from('restaurants')
+                      .update({
+                        name:    listingForm.name.trim(),
+                        cuisine: listingForm.cuisine.trim(),
+                        address: listingForm.address.trim(),
+                        phone:   listingForm.phone.trim(),
+                        website: listingForm.website.trim(),
+                      })
+                      .eq('id', restaurant.id)
+                    setListingSaving(false)
+                    if (!error) setListingSaved(true)
+                    else alert('Error saving: ' + error.message)
+                  }}
+                  style={{
+                    height: '40px', padding: '0 var(--space-6)',
+                    background: 'var(--color-accent)', color: 'var(--color-text-inverse)',
+                    fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)', fontWeight: 700,
+                    border: 'none', borderRadius: '999px', cursor: listingSaving ? 'not-allowed' : 'pointer',
+                    opacity: listingSaving ? 0.7 : 1,
+                  }}
+                >
+                  {listingSaving ? 'Saving…' : 'Save changes'}
                 </button>
-                <p style={{ marginTop: 'var(--space-3)', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--color-text-secondary)' }}>
-                  Changes will reflect on your public listing within a few minutes.
-                </p>
+                {listingSaved && (
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--color-accent)' }}>
+                    ✓ Saved
+                  </span>
+                )}
               </div>
+              <p style={{ marginTop: 'var(--space-1)', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--color-text-secondary)' }}>
+                Changes will reflect on your public listing within a few minutes.
+              </p>
             </div>
           </div>
         )}

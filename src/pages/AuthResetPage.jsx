@@ -4,16 +4,29 @@ import { supabase, isSupabaseReady } from '../services/supabase'
 
 export default function AuthResetPage() {
   const navigate = useNavigate()
-  const [password,  setPassword]  = useState('')
-  const [confirm,   setConfirm]   = useState('')
-  const [error,     setError]     = useState('')
-  const [loading,   setLoading]   = useState(false)
-  const [done,      setDone]      = useState(false)
+  const [password,    setPassword]    = useState('')
+  const [confirm,     setConfirm]     = useState('')
+  const [error,       setError]       = useState('')
+  const [loading,     setLoading]     = useState(false)
+  const [done,        setDone]        = useState(false)
+  const [tokenReady,  setTokenReady]  = useState(false)
+  const [tokenError,  setTokenError]  = useState(false)
 
   useEffect(() => {
-    // Supabase puts the token in the URL hash — the client
-    // picks it up automatically via detectSessionInUrl
-    if (!isSupabaseReady()) navigate('/')
+    if (!isSupabaseReady()) { navigate('/'); return }
+
+    // Give Supabase a moment to parse the token from the URL hash,
+    // then verify we actually have a session before showing the form.
+    const timer = setTimeout(async () => {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (session) {
+        setTokenReady(true)
+      } else {
+        setTokenError(true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
   }, [navigate])
 
 async function handleSubmit(e) {
@@ -58,7 +71,32 @@ async function handleSubmit(e) {
           Restau<span style={{ color: 'var(--color-accent)' }}>-</span>RANT
         </div>
 
-        {!done ? (
+        {tokenError ? (
+          <div style={{ textAlign: 'center', padding: 'var(--space-8) 0',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)' }}>
+            <div style={{ fontSize: '2rem' }}>⚠️</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900,
+              fontSize: 'var(--text-xl)', color: 'var(--color-text-primary)' }}>
+              Link expired or already used.
+            </div>
+            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)', maxWidth: '280px' }}>
+              Password reset links are single-use and expire after 1 hour. Request a new one from the sign-in screen.
+            </div>
+            <button onClick={() => navigate('/app')}
+              style={{ height: '44px', padding: '0 var(--space-6)',
+                background: 'var(--color-accent)', color: 'var(--color-text-inverse)',
+                fontFamily: 'var(--font-body)', fontWeight: 700, border: 'none',
+                borderRadius: '999px', cursor: 'pointer', marginTop: 'var(--space-2)' }}>
+              Back to app
+            </button>
+          </div>
+        ) : !tokenReady ? (
+          <div style={{ textAlign: 'center', padding: 'var(--space-8) 0',
+            fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)',
+            color: 'var(--color-text-secondary)' }}>
+            Verifying link…
+          </div>
+        ) : !done ? (
           <>
             <div>
               <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900,

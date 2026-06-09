@@ -387,3 +387,19 @@ create policy "Kitchen photos are publicly accessible"
 create policy "Restaurant owners can upload kitchen photos"
   on storage.objects for insert
   with check (bucket_id = 'kitchen-photos' and auth.uid() is not null);
+
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- RPC Functions
+-- ─────────────────────────────────────────────────────────────────────────────
+
+-- increment_points: safely add (or subtract) points for a user profile
+-- Usage: select increment_points('user-uuid', 10);
+create or replace function public.increment_points(user_id uuid, amount integer)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update public.profiles
+  set points = greatest(0, points + amount)
+  where id = user_id;
+end;
+$$;

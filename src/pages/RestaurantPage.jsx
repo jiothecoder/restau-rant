@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { restaurants as mockRestaurants } from '../data/restaurants'
 import { reviews as mockReviews } from '../data/reviews'
-import { supabase, isSupabaseReady, logRestaurantView } from '../services/supabase'
+import { supabase, isSupabaseReady, logRestaurantView, markHelpful, unmarkHelpful } from '../services/supabase'
+import { useAuth } from '../context/AuthContext'
 import WriteRantModal from '../components/ui/WriteRantModal'
+import AuthModal from '../components/ui/AuthModal'
 import './RestaurantPage.css'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
@@ -120,6 +122,8 @@ function Lightbox({ src, onClose }) {
 // ─── Review Card ──────────────────────────────────────────────────────────────
 
 function ReviewCard({ review, onPhotoClick }) {
+  const { user } = useAuth()
+
   // Handle both Supabase shape and mock data shape
   const userId       = review.user_id       || review.userId
   const userName     = review.profiles?.username   || review.userName    || 'Anonymous'
@@ -130,8 +134,26 @@ function ReviewCard({ review, onPhotoClick }) {
   const title        = review.title
   const body         = review.body
   const photos       = review.photos || []
-  const helpfulCount = review.helpful_count ?? review.helpfulCount ?? 0
   const displayDate  = formatDate(review.created_at || review.date)
+
+  const [helpful,      setHelpful]      = useState(false)
+  const [helpfulCount, setHelpfulCount] = useState(review.helpful_count ?? review.helpfulCount ?? 0)
+  const [helpfulBusy,  setHelpfulBusy]  = useState(false)
+
+  async function toggleHelpful() {
+    if (!user || helpfulBusy) return
+    setHelpfulBusy(true)
+    if (helpful) {
+      setHelpful(false)
+      setHelpfulCount(c => Math.max(0, c - 1))
+      if (isSupabaseReady()) await unmarkHelpful(review.id, user.id)
+    } else {
+      setHelpful(true)
+      setHelpfulCount(c => c + 1)
+      if (isSupabaseReady()) await markHelpful(review.id, user.id)
+    }
+    setHelpfulBusy(false)
+  }
 
   // Handle both Supabase column names and mock data names
   const subRatings = {
@@ -208,7 +230,13 @@ function ReviewCard({ review, onPhotoClick }) {
       </div>
 
       <div className="review-card__footer">
-        <button className="review-card__helpful">
+        <button
+          className={`review-card__helpful${helpful ? ' review-card__helpful--active' : ''}`}
+          onClick={toggleHelpful}
+          disabled={!user || helpfulBusy}
+          title={!user ? 'Sign in to mark as helpful' : helpful ? 'Remove helpful vote' : 'Mark as helpful'}
+          style={{ opacity: !user ? 0.5 : 1 }}
+        >
           <ThumbsUpIcon /> Helpful · {helpfulCount}
         </button>
       </div>
@@ -512,10 +540,12 @@ const TABS = [
 export default function RestaurantPage() {
   const { slug }     = useParams()
   const navigate     = useNavigate()
+  const { isLoggedIn } = useAuth()
 
   const [activeTab,         setActiveTab]         = useState('rants')
   const [lightboxSrc,       setLightboxSrc]       = useState(null)
   const [showRantModal,     setShowRantModal]     = useState(false)
+  const [showAuthModal,     setShowAuthModal]     = useState(false)
   const [restaurant,        setRestaurant]        = useState(null)
   const [restaurantReviews, setRestaurantReviews] = useState([])
   const [loading,           setLoading]           = useState(true)
@@ -686,7 +716,7 @@ export default function RestaurantPage() {
           restaurant={restaurant}
           restaurantReviews={restaurantReviews}
           onPhotoClick={setLightboxSrc}
-          onWriteRant={() => setShowRantModal(true)}
+          onWriteRant={() => isLoggedIn ? setShowRantModal(true) : setShowAuthModal(true)}
         />
       )}
       {activeTab === 'kitchen' && (
@@ -705,14 +735,18 @@ export default function RestaurantPage() {
 
       {/* Write rant modal */}
       {showRantModal && (
-<<<<<<< HEAD
         <WriteRantModal
           restaurant={restaurant}
           onClose={() => setShowRantModal(false)}
         />
-=======
-        <WriteRantModal restaurant={restaurant} onClose={() => setShowRantModal(false)} />
->>>>>>> parent of c7d0524 (Bug fixing RANT writing)
+      )}
+
+      {/* Auth modal — shown when unauthenticated user tries to write a rant */}
+      {showAuthModal && (
+        <AuthModal
+          initialMode="signin"
+          onClose={() => setShowAuthModal(false)}
+        />
       )}
     </>
   )

@@ -69,25 +69,6 @@ function SignOutIcon() {
   )
 }
 
-// ─── Auth states for dev toggle ───────────────────────────────────────────────
-// 'logged-out' | 'consumer' | 'business'
-
-const MOCK_CONSUMER = {
-  type: 'consumer',
-  name: 'Simone R.',
-  avatar: 'https://i.pravatar.cc/150?img=47',
-  verified: true,
-  points: 2100,
-}
-
-const MOCK_BUSINESS = {
-  type: 'business',
-  name: 'Kin & Fire',
-  avatar: 'https://i.pravatar.cc/150?img=12',
-  verified: true,
-  points: null,
-}
-
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function Navbar() {

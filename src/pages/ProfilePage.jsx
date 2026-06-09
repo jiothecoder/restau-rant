@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { supabase, isSupabaseReady } from '../services/supabase'
+import { supabase, isSupabaseReady, updateProfile } from '../services/supabase'
 import { restaurants as mockRestaurants } from '../data/restaurants'
 import { reviews as mockReviews } from '../data/reviews'
 import { users as mockUsers } from '../data/users'
@@ -176,10 +176,15 @@ export default function ProfilePage() {
   const navigate = useNavigate()
   const { userId: urlUserId } = useParams()
 
-  const [viewMode,     setViewMode]     = useState('excerpt')
-  const [userRants,    setUserRants]    = useState([])
+  const [viewMode,      setViewMode]      = useState('excerpt')
+  const [userRants,     setUserRants]     = useState([])
   const [viewedProfile, setViewedProfile] = useState(null)
-  const [loading,      setLoading]      = useState(true)
+  const [loading,       setLoading]       = useState(true)
+  const [editing,       setEditing]       = useState(false)
+  const [editForm,      setEditForm]      = useState({ username: '', bio: '' })
+  const [editSaving,    setEditSaving]    = useState(false)
+  const [editError,     setEditError]     = useState(null)
+  const usernameRef = useRef(null)
 
   // Are we viewing our own profile or someone else's?
   const isOwnProfile = !urlUserId || urlUserId === user?.id
@@ -323,20 +328,97 @@ export default function ProfilePage() {
           </div>
           {isOwnProfile && (
             <div className="profile-header__actions">
-              <button className="profile-header__edit-btn">Edit profile</button>
+              <button
+                className="profile-header__edit-btn"
+                onClick={() => {
+                  setEditForm({ username: displayName, bio: bio || '' })
+                  setEditError(null)
+                  setEditing(true)
+                  setTimeout(() => usernameRef.current?.focus(), 50)
+                }}
+              >
+                Edit profile
+              </button>
             </div>
           )}
         </div>
 
         <div className="profile-header__identity">
-          <div className="profile-header__username">
-            {displayName}
-            <span className="profile-header__ranter-badge">RANTER</span>
-            {isVerified && <span className="profile-header__verified-badge">Verified</span>}
-          </div>
-          <p className={`profile-header__bio${!bio ? ' profile-header__bio--empty' : ''}`}>
-            {bio || 'No bio yet.'}
-          </p>
+          {editing ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', maxWidth: '480px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+                <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>
+                  Username
+                </label>
+                <input
+                  ref={usernameRef}
+                  type="text"
+                  value={editForm.username}
+                  maxLength={32}
+                  onChange={e => setEditForm(f => ({ ...f, username: e.target.value }))}
+                  style={{ height: '40px', background: 'var(--color-bg-elevated)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '0 var(--space-3)', color: 'var(--color-text-primary)', fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)', outline: 'none' }}
+                  onFocus={e => e.target.style.borderColor = 'var(--color-accent)'}
+                  onBlur={e => e.target.style.borderColor = 'var(--color-border)'}
+                />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+                <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>
+                  Bio
+                </label>
+                <textarea
+                  value={editForm.bio}
+                  maxLength={200}
+                  rows={3}
+                  onChange={e => setEditForm(f => ({ ...f, bio: e.target.value }))}
+                  placeholder="Tell people a little about yourself…"
+                  style={{ background: 'var(--color-bg-elevated)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: 'var(--space-2) var(--space-3)', color: 'var(--color-text-primary)', fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)', outline: 'none', resize: 'vertical' }}
+                  onFocus={e => e.target.style.borderColor = 'var(--color-accent)'}
+                  onBlur={e => e.target.style.borderColor = 'var(--color-border)'}
+                />
+              </div>
+              {editError && (
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: '#ff6b6b' }}>{editError}</span>
+              )}
+              <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
+                <button
+                  disabled={editSaving || !editForm.username.trim()}
+                  onClick={async () => {
+                    if (!user?.id) return
+                    setEditSaving(true)
+                    setEditError(null)
+                    const updates = { username: editForm.username.trim(), bio: editForm.bio.trim() }
+                    if (isSupabaseReady()) {
+                      const { error } = await updateProfile(user.id, updates)
+                      if (error) { setEditError(error.message); setEditSaving(false); return }
+                    }
+                    setViewedProfile(p => ({ ...p, ...updates }))
+                    setEditSaving(false)
+                    setEditing(false)
+                  }}
+                  style={{ height: '36px', padding: '0 var(--space-5)', background: 'var(--color-accent)', color: 'var(--color-text-inverse)', fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)', fontWeight: 700, border: 'none', borderRadius: '999px', cursor: editSaving ? 'not-allowed' : 'pointer', opacity: editSaving ? 0.7 : 1 }}
+                >
+                  {editSaving ? 'Saving…' : 'Save'}
+                </button>
+                <button
+                  onClick={() => setEditing(false)}
+                  style={{ height: '36px', padding: '0 var(--space-5)', background: 'transparent', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)', border: '1px solid var(--color-border)', borderRadius: '999px', cursor: 'pointer' }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="profile-header__username">
+                {displayName}
+                <span className="profile-header__ranter-badge">RANTER</span>
+                {isVerified && <span className="profile-header__verified-badge">Verified</span>}
+              </div>
+              <p className={`profile-header__bio${!bio ? ' profile-header__bio--empty' : ''}`}>
+                {bio || 'No bio yet.'}
+              </p>
+            </>
+          )}
         </div>
 
         <div className="profile-stats">

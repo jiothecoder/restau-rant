@@ -1,6 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { restaurants } from '../data/restaurants'
+import { useAuth } from '../context/AuthContext'
+import { restaurants as mockRestaurants } from '../data/restaurants'
+import { supabase, isSupabaseReady, claimRestaurant } from '../services/supabase'
+import AuthModal from '../components/ui/AuthModal'
 import './ClaimPage.css'
 
 const STEPS = [
@@ -112,21 +115,28 @@ function StepConfirm({ restaurant, onNext }) {
   )
 }
 
-function StepVerify({ restaurant, onNext }) {
+function StepVerify({ restaurant, onNext, onError }) {
   const [email,     setEmail]     = useState('')
   const [error,     setError]     = useState('')
   const [emailSent, setEmailSent] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
+  const [loading,   setLoading]   = useState(false)
 
   function handleSendLink() {
     setError('')
     if (!email.trim()) { setError('Please enter your work email address.'); return }
     if (!email.includes('@')) { setError('Please enter a valid email address.'); return }
-    if (!validateEmailDomain(email, restaurant.website)) {
+    if (restaurant.website && !validateEmailDomain(email, restaurant.website)) {
       setError(`Your email domain doesn't match ${restaurant.website}. Please use an email address from your restaurant's domain.`)
       return
     }
     setEmailSent(true)
+  }
+
+  async function handleComplete() {
+    setLoading(true)
+    await onNext()
+    setLoading(false)
   }
 
   return (
@@ -136,8 +146,9 @@ function StepVerify({ restaurant, onNext }) {
         <h2 className="claim-panel__title">Verify your email</h2>
       </div>
       <p className="claim-panel__body">
-        Enter a work email address at <strong>{restaurant.website}</strong>. We'll send a
-        confirmation link to verify you're authorized to manage this listing.
+        Enter a work email address
+        {restaurant.website ? <> at <strong>{restaurant.website}</strong></> : null}.
+        We'll send a confirmation link to verify you're authorized to manage this listing.
       </p>
 
       {!emailSent && (
@@ -147,7 +158,7 @@ function StepVerify({ restaurant, onNext }) {
             id="claim-email"
             type="email"
             className={`claim-field__input${error ? ' claim-field__input--error' : ''}`}
-            placeholder={`you@${restaurant.website}`}
+            placeholder={restaurant.website ? `you@${restaurant.website}` : 'you@yourrestaurant.com'}
             value={email}
             onChange={e => { setEmail(e.target.value); setError('') }}
             onKeyDown={e => e.key === 'Enter' && handleSendLink()}
@@ -155,7 +166,7 @@ function StepVerify({ restaurant, onNext }) {
           />
           {error
             ? <span className="claim-field__error">{error}</span>
-            : <span className="claim-field__hint">Must match your restaurant's domain ({restaurant.website})</span>
+            : restaurant.website && <span className="claim-field__hint">Must match your restaurant's domain ({restaurant.website})</span>
           }
         </div>
       )}
@@ -166,11 +177,6 @@ function StepVerify({ restaurant, onNext }) {
           <p className="claim-email-sent__text">
             Confirmation link sent to <strong>{email}</strong>. Check your inbox and click
             the link to verify ownership.
-            <br /><br />
-            <em style={{ opacity: 0.7, fontSize: 'var(--text-xs)' }}>
-              DEV MODE: In production this would require clicking the link. Use the checkbox
-              below to simulate confirmation.
-            </em>
           </p>
         </div>
       )}
@@ -200,8 +206,12 @@ function StepVerify({ restaurant, onNext }) {
             Send verification link →
           </button>
         ) : (
-          <button className="claim-btn claim-btn--primary" onClick={onNext} disabled={!confirmed}>
-            Complete claim →
+          <button
+            className="claim-btn claim-btn--primary"
+            onClick={handleComplete}
+            disabled={!confirmed || loading}
+          >
+            {loading ? 'Claiming…' : 'Complete claim →'}
           </button>
         )}
       </div>
@@ -230,11 +240,6 @@ function ClaimSuccess({ restaurant }) {
           <span className="claim-next-card__icon">📊</span>
           <span className="claim-next-card__label">View your dashboard</span>
           <span className="claim-next-card__sub">See your stats, respond to reviews, and manage your listing — free.</span>
-        </button>
-        <button className="claim-next-card claim-next-card--secondary" onClick={() => navigate('/dashboard/upgrade')}>
-          <span className="claim-next-card__icon">⚡</span>
-          <span className="claim-next-card__label">Upgrade to Pro</span>
-          <span className="claim-next-card__sub">Unlock promoted placement, detailed insights, and customer analytics.</span>
         </button>
       </div>
       <Link
@@ -271,11 +276,20 @@ function ClaimLocked({ restaurant }) {
 }
 
 function RestaurantCard({ restaurant }) {
-  const { name, cuisine, neighborhood, city, state, coverImage, stats } = restaurant
+  const name         = restaurant.name
+  const cuisine      = restaurant.cuisine
+  const neighborhood = restaurant.neighborhood
+  const city         = restaurant.city
+  const state        = restaurant.state
+  const coverImage   = restaurant.coverImage || restaurant.cover_image
+  const totalReviews = restaurant.stats?.totalReviews ?? restaurant.review_count ?? 0
+  const avgRating    = restaurant.stats?.averageRating ?? restaurant.average_rating ?? 0
+  const monthlyViews = restaurant.stats?.monthlyViews ?? restaurant.monthly_views ?? 0
+
   return (
     <div className="claim-restaurant-card">
       <div className="claim-restaurant-card__image-wrapper">
-        <img src={coverImage} alt={name} className="claim-restaurant-card__image" />
+        {coverImage && <img src={coverImage} alt={name} className="claim-restaurant-card__image" />}
         <div className="claim-restaurant-card__image-overlay">
           <h1 className="claim-restaurant-card__name">{name}</h1>
         </div>
@@ -283,20 +297,24 @@ function RestaurantCard({ restaurant }) {
       <div className="claim-restaurant-card__body">
         <div className="claim-restaurant-card__meta">
           <span>{cuisine}</span>
-          <span className="claim-restaurant-card__meta-dot" aria-hidden="true" />
-          <span>{neighborhood}, {city}, {state}</span>
+          {(neighborhood || city) && (
+            <>
+              <span className="claim-restaurant-card__meta-dot" aria-hidden="true" />
+              <span>{neighborhood || city}{state ? `, ${state}` : ''}</span>
+            </>
+          )}
         </div>
         <div className="claim-restaurant-card__stats">
           <div className="claim-restaurant-card__stat">
-            <span className="claim-restaurant-card__stat-value">{stats.averageRating.toFixed(1)}</span>
+            <span className="claim-restaurant-card__stat-value">{avgRating > 0 ? avgRating.toFixed(1) : '—'}</span>
             <span className="claim-restaurant-card__stat-label">Avg rating</span>
           </div>
           <div className="claim-restaurant-card__stat">
-            <span className="claim-restaurant-card__stat-value">{stats.totalReviews}</span>
+            <span className="claim-restaurant-card__stat-value">{totalReviews}</span>
             <span className="claim-restaurant-card__stat-label">Rants</span>
           </div>
           <div className="claim-restaurant-card__stat">
-            <span className="claim-restaurant-card__stat-value">{stats.monthlyViews.toLocaleString()}</span>
+            <span className="claim-restaurant-card__stat-value">{monthlyViews.toLocaleString()}</span>
             <span className="claim-restaurant-card__stat-label">Monthly views</span>
           </div>
         </div>
@@ -305,19 +323,93 @@ function RestaurantCard({ restaurant }) {
   )
 }
 
+// ─── ClaimPage ────────────────────────────────────────────────────────────────
+
 export default function ClaimPage() {
   const { slug }   = useParams()
   const navigate   = useNavigate()
-  const [stepIndex, setStepIndex] = useState(0)
+  const { user, isLoggedIn, loading: authLoading } = useAuth()
 
-  const restaurant = restaurants.find(r => r.slug === slug)
+  const [stepIndex,  setStepIndex]  = useState(0)
+  const [restaurant, setRestaurant] = useState(null)
+  const [pageLoading, setPageLoading] = useState(true)
+  const [claimError, setClaimError] = useState(null)
+  const [showAuth,   setShowAuth]   = useState(false)
+
+  // Load restaurant from Supabase or mock
+  useEffect(() => {
+    async function load() {
+      setPageLoading(true)
+      if (isSupabaseReady()) {
+        const { data, error } = await supabase
+          .from('restaurants')
+          .select('*')
+          .eq('slug', slug)
+          .single()
+        if (data && !error) {
+          setRestaurant(data)
+        } else {
+          // Fall back to mock
+          setRestaurant(mockRestaurants.find(r => r.slug === slug) || null)
+        }
+      } else {
+        setRestaurant(mockRestaurants.find(r => r.slug === slug) || null)
+      }
+      setPageLoading(false)
+    }
+    load()
+  }, [slug])
+
+  async function handleClaim() {
+    if (!user || !restaurant?.id) return
+    setClaimError(null)
+    if (isSupabaseReady()) {
+      const { error } = await claimRestaurant(restaurant.id, user.id)
+      if (error) { setClaimError(error.message); return }
+    }
+    setStepIndex(2)
+  }
+
+  // Show auth modal prompt if not logged in when they try to proceed
+  if (!authLoading && !isLoggedIn) {
+    return (
+      <div className="claim-page">
+        <div className="claim-page__main">
+          {restaurant && <RestaurantCard restaurant={restaurant} />}
+          <div className="claim-panel">
+            <div className="claim-panel__icon" style={{ fontSize: '2rem', marginBottom: 'var(--space-4)' }}>🔐</div>
+            <h2 className="claim-panel__title">Sign in to claim this listing.</h2>
+            <p className="claim-panel__body">
+              You need a Restau-RANT restaurant account to claim and manage a listing.
+            </p>
+            <div className="claim-actions">
+              <button className="claim-btn claim-btn--primary" onClick={() => setShowAuth(true)}>
+                Sign up or log in
+              </button>
+            </div>
+          </div>
+          {showAuth && <AuthModal initialMode="signup" onClose={() => setShowAuth(false)} />}
+        </div>
+      </div>
+    )
+  }
+
+  if (pageLoading || authLoading) {
+    return (
+      <div className="claim-page">
+        <div style={{ padding: 'var(--space-16)', textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)' }}>
+          Loading…
+        </div>
+      </div>
+    )
+  }
 
   if (!restaurant) {
     return (
       <div className="claim-page">
         <div className="claim-not-found">
           <h2 className="claim-not-found__title">Restaurant not found.</h2>
-          <button className="claim-not-found__back" onClick={() => navigate('/')}>← Back to listings</button>
+          <button className="claim-not-found__back" onClick={() => navigate('/app')}>← Back to listings</button>
         </div>
       </div>
     )
@@ -341,9 +433,20 @@ export default function ClaimPage() {
       <div className="claim-page__main">
         <RestaurantCard restaurant={restaurant} />
         {!isDone && <ClaimProgress stepIndex={stepIndex} />}
-        {!isDone && stepIndex === 0 && <StepConfirm restaurant={restaurant} onNext={() => setStepIndex(1)} />}
-        {!isDone && stepIndex === 1 && <StepVerify  restaurant={restaurant} onNext={() => setStepIndex(2)} />}
-        {isDone  && <ClaimSuccess restaurant={restaurant} />}
+        {!isDone && stepIndex === 0 && (
+          <StepConfirm restaurant={restaurant} onNext={() => setStepIndex(1)} />
+        )}
+        {!isDone && stepIndex === 1 && (
+          <>
+            <StepVerify restaurant={restaurant} onNext={handleClaim} />
+            {claimError && (
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: '#ff6b6b', marginTop: 'var(--space-3)' }}>
+                Error: {claimError}
+              </div>
+            )}
+          </>
+        )}
+        {isDone && <ClaimSuccess restaurant={restaurant} />}
       </div>
     </div>
   )

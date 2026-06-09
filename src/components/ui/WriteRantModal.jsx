@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
-import { supabase, isSupabaseReady, uploadReviewPhoto } from '../../services/supabase'
+import { createReview, uploadReviewPhoto, isSupabaseReady } from '../../services/supabase'
+import { useAuth } from '../../context/AuthContext'
 import './WriteRantModal.css'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-
-const [loading, setLoading] = useState(false)
 
 const STEPS = [
   { key: 'rate',    label: 'Rate'    },
@@ -348,9 +347,12 @@ const INITIAL_FORM = {
 }
 
 export default function WriteRantModal({ restaurant, onClose }) {
+  const { user } = useAuth()
   const [stepIndex, setStepIndex] = useState(0)
   const [form, setForm]           = useState(INITIAL_FORM)
   const [submitted, setSubmitted] = useState(false)
+  const [loading, setLoading]     = useState(false)
+  const [error, setError]         = useState(null)
 
   const currentStep = STEPS[stepIndex]
 
@@ -369,18 +371,62 @@ export default function WriteRantModal({ restaurant, onClose }) {
 
   // Validation per step
   function canAdvance() {
-    if (currentStep.key === 'rate')   return form.overallRating > 0
-    if (currentStep.key === 'write')  return form.title.trim().length > 0 && form.body.trim().length > 0
-    if (currentStep.key === 'photos') return true // optional
+    if (currentStep.key === 'rate')    return form.overallRating > 0
+    if (currentStep.key === 'write')   return form.title.trim().length > 0 && form.body.trim().length > 0
+    if (currentStep.key === 'photos')  return true // optional
     if (currentStep.key === 'confirm') return true
     return false
+  }
+
+  async function handleSubmit() {
+    setLoading(true)
+    setError(null)
+    try {
+      // Upload photos first (if any)
+      let photoUrls = []
+      if (user && isSupabaseReady() && form.photos.length > 0) {
+        const uploads = await Promise.all(
+          form.photos.map((p, i) => uploadReviewPhoto(user.id, p.file, i))
+        )
+        photoUrls = uploads
+          .filter(u => u.url)
+          .map(u => u.url)
+      }
+
+      const restaurantId = restaurant.id
+      const review = {
+        restaurant_id:    restaurantId,
+        user_id:          user?.id ?? null,
+        rating:           form.overallRating,
+        food_rating:      form.subRatings.food,
+        service_rating:   form.subRatings.service,
+        ambiance_rating:  form.subRatings.ambiance,
+        value_rating:     form.subRatings.value,
+        title:            form.title.trim(),
+        body:             form.body.trim(),
+        photos:           photoUrls,
+        helpful_count:    0,
+      }
+
+      if (isSupabaseReady()) {
+        const { error: dbErr } = await createReview(review)
+        if (dbErr) throw new Error(dbErr.message)
+      }
+
+      setSubmitted(true)
+    } catch (err) {
+      console.error('Submit rant error:', err)
+      setError(err.message || 'Something went wrong. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   function handleNext() {
     if (stepIndex < STEPS.length - 1) {
       setStepIndex(i => i + 1)
     } else {
-      setSubmitted(true)
+      handleSubmit()
     }
   }
 
@@ -456,16 +502,32 @@ export default function WriteRantModal({ restaurant, onClose }) {
           {!submitted && (
             <div className="rant-modal__restaurant-context">
               <img
-                src={restaurant.coverImage}
+                src={restaurant.coverImage || restaurant.cover_image}
                 alt={restaurant.name}
                 className="rant-modal__restaurant-img"
               />
               <div>
                 <div className="rant-modal__restaurant-name">{restaurant.name}</div>
                 <div className="rant-modal__restaurant-meta">
-                  {restaurant.cuisine} · {restaurant.neighborhood}, {restaurant.state}
+                  {restaurant.cuisine} · {restaurant.neighborhood || restaurant.city}, {restaurant.state}
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* Error banner */}
+          {error && (
+            <div style={{
+              background: 'rgba(255,60,60,0.12)',
+              border: '1px solid rgba(255,60,60,0.3)',
+              borderRadius: 'var(--radius-md)',
+              padding: 'var(--space-3) var(--space-4)',
+              fontFamily: 'var(--font-mono)',
+              fontSize: 'var(--text-xs)',
+              color: '#ff6b6b',
+              marginBottom: 'var(--space-4)',
+            }}>
+              {error}
             </div>
           )}
 

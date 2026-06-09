@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import Navbar from './components/layout/Navbar'
 import HomePage from './pages/HomePage'
 import RestaurantPage from './pages/RestaurantPage'
@@ -7,6 +7,7 @@ import SearchPage from './pages/SearchPage'
 import ClaimPage from './pages/ClaimPage'
 import DashboardPage from './pages/DashboardPage'
 import AuthCallbackPage from './pages/AuthCallbackPage'
+import AuthResetPage from './pages/AuthResetPage'
 import RestaurantSubmitPage from './pages/RestaurantSubmitPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import ForFoodiesPage from './pages/ForFoodiesPage'
@@ -21,8 +22,9 @@ function App() {
       <Route path="/for-foodies"     element={<ForFoodiesPage />} />
       <Route path="/for-restaurants" element={<ForRestaurantsPage />} />
 
-      {/* ── Auth callback (no navbar) ── */}
+      {/* ── Auth (no navbar) ── */}
       <Route path="/auth/callback"   element={<AuthCallbackPage />} />
+      <Route path="/auth/reset"      element={<AuthResetPage />} />
 
       {/* ── Full app ── */}
       <Route path="/*" element={
@@ -31,11 +33,12 @@ function App() {
           <main style={{ paddingTop: 'var(--navbar-height)' }}>
             <Routes>
               <Route path="/app"                    element={<HomePage />} />
-              <Route path="/restaurant/:slug"       element={<RestaurantPage />} />
               <Route path="/restaurant/submit"      element={<RestaurantSubmitPage />} />
+              <Route path="/restaurant/:slug"       element={<RestaurantPage />} />
               <Route path="/profile"                element={<ProfilePage />} />
               <Route path="/profile/:userId"        element={<ProfilePage />} />
               <Route path="/search"                 element={<SearchPage />} />
+              <Route path="/my-reviews"             element={<Navigate to="/profile" replace />} />
               <Route path="/claim/:slug"            element={<ClaimPage />} />
               <Route path="/dashboard"              element={<DashboardPage />} />
             </Routes>
