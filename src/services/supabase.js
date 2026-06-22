@@ -264,12 +264,6 @@ export async function joinWaitlist(email, type) {
 
   // 409 = duplicate key (already signed up) — treat as success
   if (res.ok || res.status === 409) {
-    // Fire confirmation email — non-blocking
-    if (supabase) {
-      supabase.functions
-        .invoke('send-waitlist-email', { body: { email, type } })
-        .catch(err => console.warn('Waitlist email error:', err))
-    }
     return { error: null }
   }
 
