@@ -264,6 +264,16 @@ export async function joinWaitlist(email, type) {
 
   // 409 = duplicate key (already signed up) — treat as success
   if (res.ok || res.status === 409) {
+    // Fire confirmation email — raw fetch to avoid Web Locks AbortError
+    fetch(`${supabaseUrl}/functions/v1/send-waitlist-email`, {
+      method:  'POST',
+      headers: {
+        'apikey':        supabaseKey,
+        'Authorization': `Bearer ${supabaseKey}`,
+        'Content-Type':  'application/json',
+      },
+      body: JSON.stringify({ email, type }),
+    }).catch(err => console.warn('Waitlist email error:', err))
     return { error: null }
   }
 
