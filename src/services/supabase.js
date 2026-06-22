@@ -246,21 +246,35 @@ export async function logRestaurantView(restaurantId, viewerCity = null) {
 
 
 // ── Waitlist helper ───────────────────────────────────────────────────────────
+// Use raw fetch instead of the Supabase client to bypass the Web Locks auth
+// mechanism — this is an anonymous insert that doesn't need session management.
 
 export async function joinWaitlist(email, type) {
-  if (!supabase) return { error: { message: 'Supabase not configured' } }
-  const result = await supabase
-    .from('waitlist')
-    .insert({ email, type })
+  if (!supabaseUrl || !supabaseKey) return { error: { message: 'Supabase not configured' } }
 
-  // Fire confirmation email — non-blocking, failure won't affect the signup
-  if (!result.error) {
-    supabase.functions
-      .invoke('send-waitlist-email', { body: { email, type } })
-      .catch(err => console.warn('Waitlist email error:', err))
+  const res = await fetch(`${supabaseUrl}/rest/v1/waitlist`, {
+    method:  'POST',
+    headers: {
+      'apikey':       supabaseKey,
+      'Content-Type': 'application/json',
+      'Prefer':       'return=minimal',
+    },
+    body: JSON.stringify({ email, type }),
+  })
+
+  // 409 = duplicate key (already signed up) — treat as success
+  if (res.ok || res.status === 409) {
+    // Fire confirmation email — non-blocking
+    if (supabase) {
+      supabase.functions
+        .invoke('send-waitlist-email', { body: { email, type } })
+        .catch(err => console.warn('Waitlist email error:', err))
+    }
+    return { error: null }
   }
 
-  return result
+  const data = await res.json().catch(() => ({}))
+  return { error: { message: data.message || `HTTP ${res.status}`, code: data.code || String(res.status) } }
 }
 
 
