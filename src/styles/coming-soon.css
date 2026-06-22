@@ -3,7 +3,7 @@
 /* Standalone nav — no app navbar on these pages */
 .cs-nav {
   position: fixed;
-  top: 0;
+  top: var(--preview-banner-height, 0px);
   left: 0;
   right: 0;
   z-index: 100;
@@ -57,7 +57,7 @@
 .cs-page {
   min-height: 100vh;
   background: var(--color-bg-base);
-  padding-top: 64px;
+  padding-top: calc(64px + var(--preview-banner-height, 0px));
 }
 
 /* Section helpers */

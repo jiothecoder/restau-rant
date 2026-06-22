@@ -1,5 +1,4 @@
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts'
-import nodemailer from 'npm:nodemailer@6'
 
 // ── CORS ──────────────────────────────────────────────────────────────────────
 
@@ -273,29 +272,45 @@ serve(async (req) => {
       })
     }
 
-    const transporter = nodemailer.createTransport({
-      host:   Deno.env.get('ZOHO_SMTP_HOST') ?? 'smtppro.zoho.com',
-      port:   465,
-      secure: true,
-      auth: {
-        user: Deno.env.get('ZOHO_SMTP_USER'),
-        pass: Deno.env.get('ZOHO_SMTP_PASS'),
-      },
-    })
+    const apiKey = Deno.env.get('RESEND_API_KEY')
+    if (!apiKey) {
+      console.error('RESEND_API_KEY secret is not set')
+      return new Response(JSON.stringify({ error: 'Email service not configured' }), {
+        status: 500,
+        headers: { ...CORS, 'Content-Type': 'application/json' },
+      })
+    }
 
     const html    = type === 'restaurant' ? restaurantTemplate() : foodieTemplate()
     const subject = type === 'restaurant'
       ? "Your restaurant belongs on Restau-RANT 🔥"
       : "You made the Restau-RANT waitlist 🔥"
 
-    await transporter.sendMail({
-      from:    '"Restau-RANT" <hello@restau-rant.com>',
-      to:      email,
-      subject,
-      html,
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type':  'application/json',
+      },
+      body: JSON.stringify({
+        from:    'Restau-RANT <hello@restau-rant.com>',
+        to:      [email],
+        subject,
+        html,
+      }),
     })
 
-    return new Response(JSON.stringify({ ok: true }), {
+    const data = await res.json()
+
+    if (!res.ok) {
+      console.error('Resend error:', data)
+      return new Response(JSON.stringify({ error: data }), {
+        status: res.status,
+        headers: { ...CORS, 'Content-Type': 'application/json' },
+      })
+    }
+
+    return new Response(JSON.stringify({ ok: true, id: data.id }), {
       headers: { ...CORS, 'Content-Type': 'application/json' },
     })
   } catch (err) {

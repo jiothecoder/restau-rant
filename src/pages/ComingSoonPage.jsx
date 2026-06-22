@@ -220,6 +220,20 @@ export default function ComingSoonPage() {
           {/* Waitlist */}
           <div className="cs-animate cs-animate--delay-4">
             <WaitlistForm />
+            <p style={{
+              marginTop: 'var(--space-4)',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '12px',
+              color: 'var(--color-text-secondary)',
+            }}>
+              Already curious?{' '}
+              <Link
+                to="/app"
+                style={{ color: 'var(--color-accent)', textDecoration: 'none' }}
+              >
+                Preview the experience →
+              </Link>
+            </p>
           </div>
         </div>
       </section>
