@@ -178,6 +178,14 @@ export async function createReview(review) {
     .single()
 }
 
+export async function deleteReview(reviewId) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase
+    .from('reviews')
+    .delete()
+    .eq('id', reviewId)
+}
+
 export async function markHelpful(reviewId, userId) {
   if (!supabase) return { error: { message: 'Supabase not configured' } }
   return supabase

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { restaurants as mockRestaurants } from '../data/restaurants'
 import { reviews as mockReviews } from '../data/reviews'
-import { supabase, isSupabaseReady, logRestaurantView, markHelpful, unmarkHelpful } from '../services/supabase'
+import { supabase, isSupabaseReady, logRestaurantView, markHelpful, unmarkHelpful, deleteReview } from '../services/supabase'
 import { useAuth } from '../context/AuthContext'
 import WriteRantModal from '../components/ui/WriteRantModal'
 import AuthModal from '../components/ui/AuthModal'
@@ -121,7 +121,7 @@ function Lightbox({ src, onClose }) {
 
 // ─── Review Card ──────────────────────────────────────────────────────────────
 
-function ReviewCard({ review, onPhotoClick }) {
+function ReviewCard({ review, onPhotoClick, onDelete }) {
   const { user } = useAuth()
 
   // Handle both Supabase shape and mock data shape
@@ -139,6 +139,15 @@ function ReviewCard({ review, onPhotoClick }) {
   const [helpful,      setHelpful]      = useState(false)
   const [helpfulCount, setHelpfulCount] = useState(review.helpful_count ?? review.helpfulCount ?? 0)
   const [helpfulBusy,  setHelpfulBusy]  = useState(false)
+  const [deleteState,  setDeleteState]  = useState(null) // null | 'confirm' | 'busy'
+
+  const isOwnReview = user?.id && user.id === userId
+
+  async function handleDelete() {
+    setDeleteState('busy')
+    if (isSupabaseReady()) await deleteReview(review.id)
+    onDelete?.(review.id)
+  }
 
   async function toggleHelpful() {
     if (!user || helpfulBusy) return
@@ -239,6 +248,43 @@ function ReviewCard({ review, onPhotoClick }) {
         >
           <ThumbsUpIcon /> Helpful · {helpfulCount}
         </button>
+
+        {isOwnReview && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginLeft: 'auto' }}>
+            {deleteState === 'confirm' ? (
+              <>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px',
+                  color: 'var(--color-text-secondary)' }}>Delete this rant?</span>
+                <button onClick={handleDelete}
+                  style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700,
+                    color: 'var(--color-destructive)', background: 'none', border: 'none',
+                    cursor: 'pointer', padding: '2px 6px' }}>
+                  Yes
+                </button>
+                <button onClick={() => setDeleteState(null)}
+                  style={{ fontFamily: 'var(--font-mono)', fontSize: '11px',
+                    color: 'var(--color-text-secondary)', background: 'none', border: 'none',
+                    cursor: 'pointer', padding: '2px 6px' }}>
+                  Cancel
+                </button>
+              </>
+            ) : deleteState === 'busy' ? (
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px',
+                color: 'var(--color-text-secondary)' }}>Deleting…</span>
+            ) : (
+              <button onClick={() => setDeleteState('confirm')}
+                title="Delete rant"
+                style={{ fontFamily: 'var(--font-mono)', fontSize: '11px',
+                  color: 'var(--color-text-secondary)', background: 'none', border: 'none',
+                  cursor: 'pointer', padding: '2px 4px', opacity: 0.6 }}
+                onMouseEnter={e => e.currentTarget.style.opacity = '1'}
+                onMouseLeave={e => e.currentTarget.style.opacity = '0.6'}
+              >
+                Delete
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </article>
   )
@@ -355,7 +401,7 @@ const GALLERY_SORTS = [
   { key: 'kitchen', label: 'Kitchen First'  },
 ]
 
-function RantsTab({ restaurant, restaurantReviews, onPhotoClick, onWriteRant }) {
+function RantsTab({ restaurant, restaurantReviews, onPhotoClick, onWriteRant, onDeleteReview }) {
   return (
     <div className="restaurant-page">
       <div className="reviews-col">
@@ -373,7 +419,8 @@ function RantsTab({ restaurant, restaurantReviews, onPhotoClick, onWriteRant }) 
         ) : (
           <div>
             {restaurantReviews.map(review => (
-              <ReviewCard key={review.id} review={review} onPhotoClick={onPhotoClick} />
+              <ReviewCard key={review.id} review={review} onPhotoClick={onPhotoClick}
+                onDelete={onDeleteReview} />
             ))}
           </div>
         )}
@@ -726,6 +773,7 @@ export default function RestaurantPage() {
           restaurantReviews={restaurantReviews}
           onPhotoClick={setLightboxSrc}
           onWriteRant={() => isLoggedIn ? setShowRantModal(true) : setShowAuthModal(true)}
+          onDeleteReview={id => setRestaurantReviews(prev => prev.filter(r => r.id !== id))}
         />
       )}
       {activeTab === 'kitchen' && (

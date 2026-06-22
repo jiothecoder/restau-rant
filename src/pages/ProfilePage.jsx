@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { supabase, isSupabaseReady, updateProfile } from '../services/supabase'
+import { supabase, isSupabaseReady, updateProfile, deleteReview } from '../services/supabase'
 import { restaurants as mockRestaurants } from '../data/restaurants'
 import { reviews as mockReviews } from '../data/reviews'
 import { users as mockUsers } from '../data/users'
@@ -87,79 +87,154 @@ function formatDate(dateStr) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
+// ─── Shared delete button for rant cards ─────────────────────────────────────
+
+function DeleteButton({ rantId, onDelete, confirm, setConfirm }) {
+  const [busy, setBusy] = useState(false)
+
+  async function handleDelete(e) {
+    e.preventDefault()
+    setBusy(true)
+    if (isSupabaseReady()) await deleteReview(rantId)
+    onDelete(rantId)
+  }
+
+  if (busy) return (
+    <span style={{ position: 'absolute', bottom: 12, right: 12,
+      fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--color-text-secondary)' }}>
+      Deleting…
+    </span>
+  )
+
+  if (confirm) return (
+    <div style={{ position: 'absolute', bottom: 10, right: 10,
+      display: 'flex', alignItems: 'center', gap: 4,
+      background: 'var(--color-bg-elevated)', borderRadius: 'var(--radius-sm)',
+      padding: '4px 8px', border: '1px solid var(--color-border)' }}>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px',
+        color: 'var(--color-text-secondary)' }}>Delete?</span>
+      <button onClick={handleDelete}
+        style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 700,
+          color: 'var(--color-destructive)', background: 'none', border: 'none',
+          cursor: 'pointer', padding: '0 4px' }}>Yes</button>
+      <button onClick={e => { e.preventDefault(); setConfirm(false) }}
+        style={{ fontFamily: 'var(--font-mono)', fontSize: '10px',
+          color: 'var(--color-text-secondary)', background: 'none', border: 'none',
+          cursor: 'pointer', padding: '0 4px' }}>No</button>
+    </div>
+  )
+
+  return (
+    <button
+      onClick={e => { e.preventDefault(); setConfirm(true) }}
+      title="Delete rant"
+      style={{ position: 'absolute', bottom: 10, right: 10,
+        fontFamily: 'var(--font-mono)', fontSize: '10px',
+        color: 'var(--color-text-secondary)', background: 'none', border: 'none',
+        cursor: 'pointer', opacity: 0.5, padding: '2px 6px',
+        borderRadius: 'var(--radius-sm)' }}
+      onMouseEnter={e => e.currentTarget.style.opacity = '1'}
+      onMouseLeave={e => e.currentTarget.style.opacity = '0.5'}
+    >
+      Delete
+    </button>
+  )
+}
+
 // ─── Rant card views ──────────────────────────────────────────────────────────
 
-function RantCardCompact({ rant, restaurant }) {
+function RantCardCompact({ rant, restaurant, onDelete }) {
   const slug  = restaurant?.slug
   const name  = restaurant?.name  || rant.restaurants?.name  || 'Unknown'
   const date  = formatDate(rant.created_at || rant.date)
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   return (
-    <Link to={`/restaurant/${slug}`} className="rant-card-compact">
-      <div className="rant-card-compact__left">
-        <span className="rant-card-compact__restaurant">{name}</span>
-        <span className="rant-card-compact__title">{rant.title}</span>
-        <span className="rant-card-compact__date">{date}</span>
-      </div>
-      <div className="rant-card-compact__right">
-        <div className="rant-card-compact__stars"><Stars rating={rant.rating} size={13} /></div>
-        <span className="rant-card-compact__arrow"><ArrowIcon /></span>
-      </div>
-    </Link>
-  )
-}
-
-function RantCardExcerpt({ rant, restaurant }) {
-  const slug  = restaurant?.slug
-  const name  = restaurant?.name  || rant.restaurants?.name  || 'Unknown'
-  const date  = formatDate(rant.created_at || rant.date)
-
-  return (
-    <Link to={`/restaurant/${slug}`} className="rant-card-excerpt">
-      <div className="rant-card-excerpt__top">
-        <div>
-          <div className="rant-card-excerpt__restaurant">{name}</div>
-          <div className="rant-card-excerpt__title">{rant.title}</div>
+    <div style={{ position: 'relative' }}>
+      <Link to={`/restaurant/${slug}`} className="rant-card-compact">
+        <div className="rant-card-compact__left">
+          <span className="rant-card-compact__restaurant">{name}</span>
+          <span className="rant-card-compact__title">{rant.title}</span>
+          <span className="rant-card-compact__date">{date}</span>
         </div>
-        <div className="rant-card-excerpt__stars"><Stars rating={rant.rating} size={14} /></div>
-      </div>
-      <p className="rant-card-excerpt__body">{rant.body}</p>
-      <div className="rant-card-excerpt__footer">
-        <span className="rant-card-excerpt__date">{date}</span>
-        <span className="rant-card-excerpt__helpful">
-          {rant.helpful_count ?? rant.helpfulCount ?? 0} found this helpful
-        </span>
-      </div>
-    </Link>
+        <div className="rant-card-compact__right">
+          <div className="rant-card-compact__stars"><Stars rating={rant.rating} size={13} /></div>
+          <span className="rant-card-compact__arrow"><ArrowIcon /></span>
+        </div>
+      </Link>
+      {onDelete && (
+        <DeleteButton rantId={rant.id} onDelete={onDelete}
+          confirm={confirmDelete} setConfirm={setConfirmDelete} />
+      )}
+    </div>
   )
 }
 
-function RantCardFull({ rant, restaurant }) {
+function RantCardExcerpt({ rant, restaurant, onDelete }) {
+  const slug  = restaurant?.slug
+  const name  = restaurant?.name  || rant.restaurants?.name  || 'Unknown'
+  const date  = formatDate(rant.created_at || rant.date)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+
+  return (
+    <div style={{ position: 'relative' }}>
+      <Link to={`/restaurant/${slug}`} className="rant-card-excerpt">
+        <div className="rant-card-excerpt__top">
+          <div>
+            <div className="rant-card-excerpt__restaurant">{name}</div>
+            <div className="rant-card-excerpt__title">{rant.title}</div>
+          </div>
+          <div className="rant-card-excerpt__stars"><Stars rating={rant.rating} size={14} /></div>
+        </div>
+        <p className="rant-card-excerpt__body">{rant.body}</p>
+        <div className="rant-card-excerpt__footer">
+          <span className="rant-card-excerpt__date">{date}</span>
+          <span className="rant-card-excerpt__helpful">
+            {rant.helpful_count ?? rant.helpfulCount ?? 0} found this helpful
+          </span>
+        </div>
+      </Link>
+      {onDelete && (
+        <DeleteButton rantId={rant.id} onDelete={onDelete}
+          confirm={confirmDelete} setConfirm={setConfirmDelete} />
+      )}
+    </div>
+  )
+}
+
+function RantCardFull({ rant, restaurant, onDelete }) {
   const slug       = restaurant?.slug
   const name       = restaurant?.name       || rant.restaurants?.name       || 'Unknown'
   const coverImage = restaurant?.cover_image || restaurant?.coverImage ||
                      rant.restaurants?.cover_image || null
   const cuisine    = restaurant?.cuisine    || rant.restaurants?.cuisine    || ''
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   return (
-    <Link to={`/restaurant/${slug}`} className="rant-card-full">
-      {coverImage && (
-        <div className="rant-card-full__image-wrapper">
-          <img src={coverImage} alt={name} className="rant-card-full__image" loading="lazy" />
-          <div className="rant-card-full__image-overlay">
-            <span className="rant-card-full__image-label">{cuisine}</span>
+    <div style={{ position: 'relative' }}>
+      <Link to={`/restaurant/${slug}`} className="rant-card-full">
+        {coverImage && (
+          <div className="rant-card-full__image-wrapper">
+            <img src={coverImage} alt={name} className="rant-card-full__image" loading="lazy" />
+            <div className="rant-card-full__image-overlay">
+              <span className="rant-card-full__image-label">{cuisine}</span>
+            </div>
           </div>
+        )}
+        <div className="rant-card-full__body">
+          <div className="rant-card-full__restaurant">{name}</div>
+          <div className="rant-card-full__top">
+            <h3 className="rant-card-full__title">{rant.title}</h3>
+            <div className="rant-card-full__stars"><Stars rating={rant.rating} size={15} /></div>
+          </div>
+          <div className="rant-card-full__date">{formatDate(rant.created_at || rant.date)}</div>
         </div>
+      </Link>
+      {onDelete && (
+        <DeleteButton rantId={rant.id} onDelete={onDelete}
+          confirm={confirmDelete} setConfirm={setConfirmDelete} />
       )}
-      <div className="rant-card-full__body">
-        <div className="rant-card-full__restaurant">{name}</div>
-        <div className="rant-card-full__top">
-          <h3 className="rant-card-full__title">{rant.title}</h3>
-          <div className="rant-card-full__stars"><Stars rating={rant.rating} size={15} /></div>
-        </div>
-        <div className="rant-card-full__date">{formatDate(rant.created_at || rant.date)}</div>
-      </div>
-    </Link>
+    </div>
   )
 }
 
@@ -478,11 +553,15 @@ export default function ProfilePage() {
                 || mockRestaurants.find(r => r.id === rant.restaurantId)
                 || null
 
+              const handleDelete = isOwnProfile
+                ? id => setUserRants(prev => prev.filter(r => r.id !== id))
+                : undefined
+
               return (
                 <div key={rant.id} style={{ animationDelay: `${i * 0.05}s` }}>
-                  {viewMode === 'compact' && <RantCardCompact rant={rant} restaurant={restaurant} />}
-                  {viewMode === 'excerpt' && <RantCardExcerpt rant={rant} restaurant={restaurant} />}
-                  {viewMode === 'full'    && <RantCardFull    rant={rant} restaurant={restaurant} />}
+                  {viewMode === 'compact' && <RantCardCompact rant={rant} restaurant={restaurant} onDelete={handleDelete} />}
+                  {viewMode === 'excerpt' && <RantCardExcerpt rant={rant} restaurant={restaurant} onDelete={handleDelete} />}
+                  {viewMode === 'full'    && <RantCardFull    rant={rant} restaurant={restaurant} onDelete={handleDelete} />}
                 </div>
               )
             })}

@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Navbar from './components/layout/Navbar'
+import PreviewBanner from './components/layout/PreviewBanner'
 import HomePage from './pages/HomePage'
 import RestaurantPage from './pages/RestaurantPage'
 import ProfilePage from './pages/ProfilePage'
@@ -15,6 +16,8 @@ import ForRestaurantsPage from './pages/ForRestaurantsPage'
 
 function App() {
   return (
+    <>
+      <PreviewBanner />
     <Routes>
       {/* ── Coming soon (no app navbar) ── */}
       <Route path="/"                element={<ComingSoonPage />} />
@@ -30,7 +33,7 @@ function App() {
       <Route path="/*" element={
         <>
           <Navbar />
-          <main style={{ paddingTop: 'var(--navbar-height)' }}>
+          <main style={{ paddingTop: 'calc(var(--navbar-height) + var(--preview-banner-height, 0px))' }}>
             <Routes>
               <Route path="/app"                    element={<HomePage />} />
               <Route path="/restaurant/submit"      element={<RestaurantSubmitPage />} />
@@ -46,6 +49,7 @@ function App() {
         </>
       } />
     </Routes>
+    </>
   )
 }
 

@@ -73,26 +73,36 @@ function WaitlistForm({ defaultType = 'foodie' }) {
   const [email,   setEmail]   = useState('')
   const [done,    setDone]    = useState(false)
   const [loading, setLoading] = useState(false)
+  const [error,   setError]   = useState('')
 
-async function handleSubmit(e) {
-  e.preventDefault()
-  if (!email.trim() || !email.includes('@')) return
-  setLoading(true)
-  try {
-    if (isSupabaseReady()) {
-      const { error } = await joinWaitlist(email.trim(), type)
-      if (error && !error.message?.includes('duplicate')) {
-        console.error('Waitlist error:', error.message)
+  async function handleSubmit(e) {
+    e.preventDefault()
+    if (!email.trim() || !email.includes('@')) return
+    setError('')
+    setLoading(true)
+    try {
+      if (!isSupabaseReady()) {
+        setError('Sign-up is temporarily unavailable. Email hello@restau-rant.com to join the list.')
+        return
       }
+      const { error: dbErr } = await joinWaitlist(email.trim(), type)
+      if (dbErr) {
+        if (dbErr.message?.toLowerCase().includes('duplicate') ||
+            dbErr.message?.toLowerCase().includes('unique')) {
+          setDone(true) // already on the list — show success
+        } else {
+          setError('Something went wrong. Please try again or email hello@restau-rant.com.')
+        }
+        return
+      }
+      setDone(true)
+    } catch (err) {
+      console.error('Waitlist error:', err)
+      setError('Something went wrong. Please try again or email hello@restau-rant.com.')
+    } finally {
+      setLoading(false)
     }
-    setDone(true)
-  } catch (err) {
-    console.error('Waitlist error:', err)
-    setDone(true)
-  } finally {
-    setLoading(false)
   }
-}
 
   return (
     <div className="cs-waitlist-section" id="waitlist">
@@ -113,23 +123,33 @@ async function handleSubmit(e) {
       </div>
 
       {!done ? (
-        <form className="cs-waitlist" onSubmit={handleSubmit}>
-          <input
-            type="email"
-            className="cs-waitlist__input"
-            placeholder={type === 'foodie' ? 'your@email.com' : 'you@yourrestaurant.com'}
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            aria-label="Email address"
-          />
-          <button
-            type="submit"
-            className="cs-waitlist__btn"
-            disabled={loading || !email.trim()}
-          >
-            {loading ? 'Adding...' : 'Notify me'}
-          </button>
-        </form>
+        <>
+          <form className="cs-waitlist" onSubmit={handleSubmit}>
+            <input
+              type="email"
+              className="cs-waitlist__input"
+              placeholder={type === 'foodie' ? 'your@email.com' : 'you@yourrestaurant.com'}
+              value={email}
+              onChange={e => { setEmail(e.target.value); setError('') }}
+              aria-label="Email address"
+            />
+            <button
+              type="submit"
+              className="cs-waitlist__btn"
+              disabled={loading || !email.trim()}
+            >
+              {loading ? 'Adding...' : 'Notify me'}
+            </button>
+          </form>
+          {error && (
+            <div style={{
+              fontFamily: 'var(--font-mono)', fontSize: '11px',
+              color: 'var(--color-destructive)', marginTop: 'var(--space-2)',
+            }}>
+              {error}
+            </div>
+          )}
+        </>
       ) : (
         <div className="cs-waitlist__success">
           ✓ You're on the list — we'll be in touch soon.
@@ -195,36 +215,6 @@ export default function ComingSoonPage() {
           <div className="cs-animate cs-animate--delay-4">
             <WaitlistForm />
           </div>
-          <Link
-            to="/app"
-            className="cs-animate cs-animate--delay-4"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 'var(--space-2)',
-              fontFamily: 'var(--font-mono)',
-              fontSize: 'var(--text-xs)',
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              color: 'var(--color-text-secondary)',
-              textDecoration: 'none',
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-full)',
-              padding: 'var(--space-2) var(--space-5)',
-              transition: 'all 150ms ease',
-              marginTop: 'var(--space-2)',
-            }}
-            onMouseOver={e => {
-              e.currentTarget.style.borderColor = 'var(--color-accent)'
-              e.currentTarget.style.color = 'var(--color-accent)'
-            }}
-            onMouseOut={e => {
-              e.currentTarget.style.borderColor = 'var(--color-border)'
-              e.currentTarget.style.color = 'var(--color-text-secondary)'
-            }}
-          >
-            Preview the experience →
-          </Link>
         </div>
       </section>
 
