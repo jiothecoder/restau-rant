@@ -87,11 +87,17 @@ function WaitlistForm({ defaultType = 'foodie' }) {
       }
       const { error: dbErr } = await joinWaitlist(email.trim(), type)
       if (dbErr) {
+        console.error('Waitlist insert error:', dbErr)
         if (dbErr.message?.toLowerCase().includes('duplicate') ||
             dbErr.message?.toLowerCase().includes('unique')) {
           setDone(true) // already on the list — show success
         } else {
-          setError('Something went wrong. Please try again or email hello@restau-rant.com.')
+          // Show the real error in non-production so we can diagnose it
+          const isProd = ['restau-rant.com', 'www.restau-rant.com'].includes(window.location.hostname)
+          setError(isProd
+            ? 'Something went wrong. Please try again or email hello@restau-rant.com.'
+            : `Error: ${dbErr.message} (code: ${dbErr.code})`
+          )
         }
         return
       }
