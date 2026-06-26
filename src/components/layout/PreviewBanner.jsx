@@ -1,20 +1,15 @@
 import { useEffect } from 'react'
 
 const BANNER_HEIGHT = '34px'
-const PROD_HOSTS    = ['restau-rant.com', 'www.restau-rant.com']
 
 export default function PreviewBanner() {
-  const isPreview = !PROD_HOSTS.includes(window.location.hostname)
-
   useEffect(() => {
-    if (!isPreview) return
     document.documentElement.style.setProperty('--preview-banner-height', BANNER_HEIGHT)
     return () => {
       document.documentElement.style.setProperty('--preview-banner-height', '0px')
     }
-  }, [isPreview])
+  }, [])
 
-  if (!isPreview) return null
 
   return (
     <div style={{

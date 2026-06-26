@@ -295,6 +295,14 @@ serve(async (req) => {
       html,
     })
 
+    // Notify owner
+    await transporter.sendMail({
+      from:    '"Restau-RANT" <hello@restau-rant.com>',
+      to:      'hello@restau-rant.com',
+      subject: `New waitlist signup: ${email}`,
+      text:    `${email} just joined the waitlist as a ${type}.`,
+    })
+
     return new Response(JSON.stringify({ ok: true }), {
       headers: { ...CORS, 'Content-Type': 'application/json' },
     })
