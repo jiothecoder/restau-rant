@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { restaurants } from '../data/restaurants'
+import { useSEO } from '../hooks/useSEO'
 import './HomePage.css'
 
 // ─── Sort options ─────────────────────────────────────────────────────────────
@@ -194,6 +195,11 @@ function useCity() {
 // ─── HomePage ─────────────────────────────────────────────────────────────────
 
 export default function HomePage() {
+  useSEO({
+    title:       'Discover Minneapolis Restaurants — Restau-RANT',
+    description: 'Find your next great meal in Minneapolis. Community-driven reviews across Northeast, North Loop, Uptown, Eat Street, and beyond. No ads, no fluff.',
+  })
+
   const [activeSort, setActiveSort] = useState('rating')
   const { city, status } = useCity()
 

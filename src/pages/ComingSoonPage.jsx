@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { joinWaitlist, isSupabaseReady } from '../services/supabase'
+import { useSEO } from '../hooks/useSEO'
 import '../styles/coming-soon.css'
 
 // ─── Shared nav ───────────────────────────────────────────────────────────────
@@ -176,6 +177,11 @@ function WaitlistForm({ defaultType = 'foodie' }) {
 // ─── ComingSoonPage ───────────────────────────────────────────────────────────
 
 export default function ComingSoonPage() {
+  useSEO({
+    title:       'Restau-RANT — Honest Restaurant Reviews for Minneapolis',
+    description: 'Real reviews from real Minneapolis diners. No algorithms, no paid placements — just honest takes on restaurants across North Loop, Northeast, Uptown, and Eat Street. Join the waitlist.',
+  })
+
   return (
     <div className="cs-page">
       <CSNav ctaLabel="Join waitlist" ctaHref="#waitlist" />

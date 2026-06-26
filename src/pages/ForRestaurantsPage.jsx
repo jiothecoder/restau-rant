@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { CSNav, CSFooter } from './ComingSoonPage'
+import { useSEO } from '../hooks/useSEO'
 import '../styles/coming-soon.css'
 
 // ─── Mockup: Dashboard free snippet ───────────────────────────────────────────
@@ -250,6 +251,11 @@ function MockKitchen() {
 // ─── ForRestaurantsPage ───────────────────────────────────────────────────────
 
 export default function ForRestaurantsPage() {
+  useSEO({
+    title:       'For Restaurant Owners — Restau-RANT Minneapolis',
+    description: 'Claim your free Minneapolis restaurant listing, respond to reviews, and reach diners who value honest recommendations. Built for Twin Cities restaurants.',
+  })
+
   return (
     <div className="cs-page">
       <CSNav ctaLabel="Claim your listing" ctaHref="#claim" />
