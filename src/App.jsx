@@ -10,6 +10,7 @@ import DashboardPage from './pages/DashboardPage'
 import AuthCallbackPage from './pages/AuthCallbackPage'
 import AuthResetPage from './pages/AuthResetPage'
 import RestaurantSubmitPage from './pages/RestaurantSubmitPage'
+import DemoDashboardPage from './pages/DemoDashboardPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import ForFoodiesPage from './pages/ForFoodiesPage'
 import ForRestaurantsPage from './pages/ForRestaurantsPage'
@@ -44,6 +45,7 @@ function App() {
               <Route path="/my-reviews"             element={<Navigate to="/profile" replace />} />
               <Route path="/claim/:slug"            element={<ClaimPage />} />
               <Route path="/dashboard"              element={<DashboardPage />} />
+              <Route path="/demo"                   element={<DemoDashboardPage />} />
             </Routes>
           </main>
         </>
