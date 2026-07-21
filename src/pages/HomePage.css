@@ -382,6 +382,19 @@
   white-space: nowrap;
 }
 
+.restaurant-card__rating-count--empty {
+  color: var(--color-accent);
+  opacity: 0.8;
+}
+
+.restaurant-grid__empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: var(--space-16) 0;
+  font-size: var(--text-sm);
+}
+
 .restaurant-card__meta {
   display: flex;
   align-items: center;

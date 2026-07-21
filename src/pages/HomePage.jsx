@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { restaurants } from '../data/restaurants'
+import { getRestaurants } from '../services/supabase'
 import { useSEO } from '../hooks/useSEO'
 import './HomePage.css'
 
@@ -13,6 +13,21 @@ const SORT_OPTIONS = [
   { key: 'price-desc',    label: 'Price: High–Low' },
 ]
 
+function normalizeRestaurant(r) {
+  const ratings     = (r.reviews || []).map(rv => rv.rating)
+  const totalReviews   = ratings.length
+  const averageRating  = totalReviews > 0
+    ? ratings.reduce((sum, n) => sum + n, 0) / totalReviews
+    : 0
+  return {
+    ...r,
+    priceRange:  r.price_range  ?? r.priceRange  ?? 0,
+    coverImage:  r.cover_image  ?? r.coverImage  ?? null,
+    tags:        r.tags         ?? [],
+    stats: { averageRating, totalReviews },
+  }
+}
+
 function sortRestaurants(list, sortKey) {
   const sorted = [...list]
   switch (sortKey) {
@@ -21,9 +36,9 @@ function sortRestaurants(list, sortKey) {
     case 'reviews':
       return sorted.sort((a, b) => b.stats.totalReviews - a.stats.totalReviews)
     case 'price-asc':
-      return sorted.sort((a, b) => a.priceRange - b.priceRange)
+      return sorted.sort((a, b) => (a.priceRange || 0) - (b.priceRange || 0))
     case 'price-desc':
-      return sorted.sort((a, b) => b.priceRange - a.priceRange)
+      return sorted.sort((a, b) => (b.priceRange || 0) - (a.priceRange || 0))
     default:
       return sorted
   }
@@ -58,16 +73,20 @@ function LocationIcon() {
 
 // ─── Restaurant Card ──────────────────────────────────────────────────────────
 
+const PLACEHOLDER_IMAGE = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80'
+
 function RestaurantCard({ restaurant }) {
   const { name, slug, cuisine, neighborhood, city, state,
           coverImage, priceRange, tags, verified, claimed, stats } = restaurant
+
+  const hasReviews = stats.totalReviews > 0
 
   return (
     <Link to={`/restaurant/${slug}`} className="restaurant-card">
       {/* Image */}
       <div className="restaurant-card__image-wrapper">
         <img
-          src={coverImage}
+          src={coverImage || PLACEHOLDER_IMAGE}
           alt={name}
           className="restaurant-card__image"
           loading="lazy"
@@ -98,12 +117,20 @@ function RestaurantCard({ restaurant }) {
         <div className="restaurant-card__top-row">
           <h3 className="restaurant-card__name">{name}</h3>
           <div className="restaurant-card__rating">
-            <span className="restaurant-card__rating-score">
-              {stats.averageRating.toFixed(1)}
-            </span>
-            <span className="restaurant-card__rating-count">
-              {stats.totalReviews.toLocaleString()} reviews
-            </span>
+            {hasReviews ? (
+              <>
+                <span className="restaurant-card__rating-score">
+                  {stats.averageRating.toFixed(1)}
+                </span>
+                <span className="restaurant-card__rating-count">
+                  {stats.totalReviews.toLocaleString()} {stats.totalReviews === 1 ? 'review' : 'reviews'}
+                </span>
+              </>
+            ) : (
+              <span className="restaurant-card__rating-count restaurant-card__rating-count--empty">
+                Be the first to rant
+              </span>
+            )}
           </div>
         </div>
 
@@ -200,8 +227,24 @@ export default function HomePage() {
     description: 'Find your next great meal in Minneapolis. Community-driven reviews across Northeast, North Loop, Uptown, Eat Street, and beyond. No ads, no fluff.',
   })
 
-  const [activeSort, setActiveSort] = useState('rating')
+  const [activeSort, setActiveSort]     = useState('rating')
+  const [restaurants, setRestaurants]   = useState([])
+  const [loading, setLoading]           = useState(true)
   const { city, status } = useCity()
+
+  useEffect(() => {
+    let cancelled = false
+    async function fetch() {
+      setLoading(true)
+      const { data, error } = await getRestaurants({ city })
+      if (!cancelled && !error && data) {
+        setRestaurants(data.map(normalizeRestaurant))
+      }
+      if (!cancelled) setLoading(false)
+    }
+    fetch()
+    return () => { cancelled = true }
+  }, [city])
 
   const sortedRestaurants = sortRestaurants(restaurants, activeSort)
   const isDetecting = status === 'detecting'
@@ -271,7 +314,7 @@ export default function HomePage() {
         </div>
 
         <span className="sort-bar__count">
-          <span>{sortedRestaurants.length}</span> restaurants
+          {loading ? '…' : <><span>{sortedRestaurants.length}</span> restaurants</>}
         </span>
       </div>
 
@@ -280,9 +323,15 @@ export default function HomePage() {
         className="restaurant-grid"
         aria-label="Restaurant listings"
       >
-        {sortedRestaurants.map(restaurant => (
-          <RestaurantCard key={restaurant.id} restaurant={restaurant} />
-        ))}
+        {loading ? (
+          <p className="restaurant-grid__empty">Loading…</p>
+        ) : sortedRestaurants.length === 0 ? (
+          <p className="restaurant-grid__empty">No restaurants found in {city} yet.</p>
+        ) : (
+          sortedRestaurants.map(restaurant => (
+            <RestaurantCard key={restaurant.id} restaurant={restaurant} />
+          ))
+        )}
       </section>
     </>
   )
