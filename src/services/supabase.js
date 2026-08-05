@@ -100,14 +100,33 @@ export async function updateProfile(userId, updates) {
 
 // ── Restaurant helpers ────────────────────────────────────────────────────────
 
-export async function getRestaurants({ city, sortBy = 'rating' } = {}) {
-  if (!supabase) return { data: null, error: null }
-  let query = supabase.from('restaurants').select(`
-    *,
-    reviews(rating)
-  `)
-  if (city) query = query.ilike('city', `%${city}%`)
-  return query
+export async function getRestaurants({ city } = {}) {
+  if (!supabaseUrl || !supabaseKey) return { data: null, error: null }
+
+  const params = new URLSearchParams({ select: '*,reviews(rating)' })
+  if (city) params.set('city', `ilike.*${city}*`)
+
+  const res = await fetch(`${supabaseUrl}/rest/v1/restaurants?${params}`, {
+    headers: {
+      'apikey':        supabaseKey,
+      'Authorization': `Bearer ${supabaseKey}`,
+      'Accept':        'application/json',
+    },
+  })
+
+  if (!res.ok) return { data: null, error: { message: `HTTP ${res.status}` } }
+  const data = await res.json()
+
+  // If city filter returned nothing, fall back to all restaurants
+  if (city && data.length === 0) {
+    const fallback = await fetch(
+      `${supabaseUrl}/rest/v1/restaurants?select=*,reviews(rating)`,
+      { headers: { 'apikey': supabaseKey, 'Authorization': `Bearer ${supabaseKey}`, 'Accept': 'application/json' } }
+    )
+    if (fallback.ok) return { data: await fallback.json(), error: null }
+  }
+
+  return { data, error: null }
 }
 
 export async function getRestaurantBySlug(slug) {

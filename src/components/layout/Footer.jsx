@@ -21,17 +21,16 @@ export default function Footer() {
         <div className="footer__nav">
           <div className="footer__col">
             <span className="footer__col-label">Explore</span>
-            <Link to="/app" className="footer__link">Discover restaurants</Link>
+            <Link to="/app" className="footer__link">Browse restaurants</Link>
+            <Link to="/restaurant/submit" className="footer__link">Add a restaurant</Link>
             <Link to="/for-foodies" className="footer__link">For foodies</Link>
             <Link to="/for-restaurants" className="footer__link">For restaurants</Link>
-            <Link to="/restaurant/submit" className="footer__link">Add a restaurant</Link>
           </div>
 
           <div className="footer__col">
             <span className="footer__col-label">Account</span>
-            <Link to="/app" className="footer__link">Sign up</Link>
-            <Link to="/dashboard" className="footer__link">Dashboard</Link>
             <Link to="/profile" className="footer__link">My profile</Link>
+            <Link to="/dashboard" className="footer__link">Restaurant dashboard</Link>
           </div>
 
           <div className="footer__col">
