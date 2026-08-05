@@ -247,7 +247,7 @@ export default function HomePage() {
         {loading ? (
           <p className="restaurant-grid__empty">Loading…</p>
         ) : sortedRestaurants.length === 0 ? (
-          <p className="restaurant-grid__empty">No restaurants found in {city} yet.</p>
+          <p className="restaurant-grid__empty">No restaurants found yet. <a href="/restaurant/submit">Add one!</a></p>
         ) : (
           sortedRestaurants.map(restaurant => (
             <RestaurantCard key={restaurant.id} restaurant={restaurant} />

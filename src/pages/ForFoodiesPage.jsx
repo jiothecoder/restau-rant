@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CSNav, CSFooter } from './ComingSoonPage'
+import { useSEO } from '../hooks/useSEO'
 import '../styles/coming-soon.css'
 
 // ─── Mockup: Homepage restaurant grid ─────────────────────────────────────────
@@ -42,7 +42,7 @@ function MockHomepage() {
             marginTop: 'var(--space-2)',
             letterSpacing: '0.04em',
           }}>
-            📍 Location detected · 5 restaurants nearby
+            📍 Minneapolis · 5 restaurants nearby
           </div>
         </div>
 
@@ -321,14 +321,18 @@ function MockReviewCard() {
 // ─── ForFoodiesPage ───────────────────────────────────────────────────────────
 
 export default function ForFoodiesPage() {
+  useSEO({
+    title:       'For Foodies — Restau-RANT Minneapolis',
+    description: 'Discover the best restaurants in Minneapolis through verified, ad-free reviews from real diners. No paid placement. Just honest takes.',
+  })
+
   return (
     <div className="cs-page">
-      <CSNav ctaLabel="Join as a foodie" ctaHref="#waitlist" />
 
       {/* ── Hero ── */}
       <section className="cs-feature-hero">
         <div className="cs-feature-hero__text cs-animate">
-          <Link to="/" className="cs-btn cs-btn--ghost">← Back</Link>
+          <Link to="/" className="cs-btn cs-btn--ghost">← Browse restaurants</Link>
           <div className="cs-eyebrow">
             <span className="cs-eyebrow__line" aria-hidden="true" />
             For foodies
@@ -342,12 +346,12 @@ export default function ForFoodiesPage() {
             No paid placement. No star manipulation. Just the honest word from
             people who eat out as much as you do.
           </p>
-          <div className="cs-cta-row" id="waitlist">
-            <a href="#waitlist-form" className="cs-btn cs-btn--accent">
-              Join the waitlist →
-            </a>
-            <Link to="/coming-soon" className="cs-btn cs-btn--ghost">
-              See the full site
+          <div className="cs-cta-row">
+            <Link to="/" className="cs-btn cs-btn--accent">
+              Browse restaurants →
+            </Link>
+            <Link to="/restaurant/submit" className="cs-btn cs-btn--ghost">
+              Add a restaurant
             </Link>
           </div>
         </div>
@@ -452,29 +456,20 @@ export default function ForFoodiesPage() {
         </div>
       </div>
 
-      {/* ── Waitlist CTA ── */}
-      <div className="cs-section--dark" id="waitlist-form">
+      {/* ── CTA ── */}
+      <div className="cs-section--dark">
         <div className="cs-section cs-section--tight" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-6)' }}>
           <h2 className="cs-h2">Ready to eat better<br />in <em>Minneapolis?</em></h2>
           <p className="cs-body" style={{ textAlign: 'center', margin: '0 auto' }}>
-            We're launching soon. Get early access and be among the first RANTERs
-            on the platform when we go live.
+            We're live. Browse real reviews from real diners — no ads, no algorithms, no fluff.
           </p>
-          <div style={{ display: 'flex', gap: 'var(--space-3)', maxWidth: '420px', width: '100%' }}>
-            <input
-              type="email"
-              className="cs-waitlist__input"
-              placeholder="your@email.com"
-            />
-            <button className="cs-waitlist__btn">Join waitlist</button>
+          <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <Link to="/" className="cs-btn cs-btn--accent">Browse restaurants →</Link>
+            <Link to="/restaurant/submit" className="cs-btn cs-btn--ghost">Add a restaurant</Link>
           </div>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--color-text-secondary)', opacity: 0.6, letterSpacing: '0.06em' }}>
-            No spam. Minneapolis launch only.
-          </span>
         </div>
       </div>
 
-      <CSFooter />
     </div>
   )
 }

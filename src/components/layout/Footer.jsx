@@ -21,7 +21,7 @@ export default function Footer() {
         <div className="footer__nav">
           <div className="footer__col">
             <span className="footer__col-label">Explore</span>
-            <Link to="/app" className="footer__link">Browse restaurants</Link>
+            <Link to="/" className="footer__link">Browse restaurants</Link>
             <Link to="/restaurant/submit" className="footer__link">Add a restaurant</Link>
             <Link to="/for-foodies" className="footer__link">For foodies</Link>
             <Link to="/for-restaurants" className="footer__link">For restaurants</Link>

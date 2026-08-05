@@ -21,11 +21,7 @@ function App() {
     <>
       <PreviewBanner />
       <Routes>
-        {/* ── Root → app ── */}
-        <Route path="/"                element={<Navigate to="/app" replace />} />
         <Route path="/coming-soon"     element={<ComingSoonPage />} />
-        <Route path="/for-foodies"     element={<ForFoodiesPage />} />
-        <Route path="/for-restaurants" element={<ForRestaurantsPage />} />
 
         {/* ── Auth (no navbar, no footer) ── */}
         <Route path="/auth/callback"   element={<AuthCallbackPage />} />
@@ -37,7 +33,8 @@ function App() {
             <Navbar />
             <main style={{ paddingTop: 'calc(var(--navbar-height) + var(--preview-banner-height, 0px))' }}>
               <Routes>
-                <Route path="/app"                    element={<HomePage />} />
+                <Route path="/"                       element={<HomePage />} />
+                <Route path="/app"                    element={<Navigate to="/" replace />} />
                 <Route path="/restaurant/submit"      element={<RestaurantSubmitPage />} />
                 <Route path="/restaurant/:slug"       element={<RestaurantPage />} />
                 <Route path="/profile"                element={<ProfilePage />} />
@@ -47,6 +44,8 @@ function App() {
                 <Route path="/claim/:slug"            element={<ClaimPage />} />
                 <Route path="/dashboard"              element={<DashboardPage />} />
                 <Route path="/demo"                   element={<DemoDashboardPage />} />
+                <Route path="/for-foodies"            element={<ForFoodiesPage />} />
+                <Route path="/for-restaurants"        element={<ForRestaurantsPage />} />
               </Routes>
             </main>
             <Footer />

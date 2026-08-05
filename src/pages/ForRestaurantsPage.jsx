@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { CSNav, CSFooter } from './ComingSoonPage'
 import { useSEO } from '../hooks/useSEO'
 import '../styles/coming-soon.css'
 
@@ -258,12 +257,11 @@ export default function ForRestaurantsPage() {
 
   return (
     <div className="cs-page">
-      <CSNav ctaLabel="Claim your listing" ctaHref="#claim" />
 
       {/* ── Hero ── */}
       <section className="cs-feature-hero">
         <div className="cs-feature-hero__text cs-animate">
-          <Link to="/" className="cs-btn cs-btn--ghost">← Back</Link>
+          <Link to="/" className="cs-btn cs-btn--ghost">← Browse restaurants</Link>
           <div className="cs-eyebrow">
             <span className="cs-eyebrow__line" aria-hidden="true" />
             For restaurants
@@ -277,12 +275,12 @@ export default function ForRestaurantsPage() {
             respond to reviews, keep your listing accurate, post your own content,
             and understand your audience. Free to claim. No credit card required.
           </p>
-          <div className="cs-cta-row" id="claim">
-            <a href="#waitlist-form" className="cs-btn cs-btn--accent">
-              Claim your listing →
-            </a>
-            <Link to="/coming-soon" className="cs-btn cs-btn--ghost">
-              Learn more
+          <div className="cs-cta-row">
+            <Link to="/" className="cs-btn cs-btn--accent">
+              Find your listing →
+            </Link>
+            <Link to="/restaurant/submit" className="cs-btn cs-btn--ghost">
+              Add your restaurant
             </Link>
           </div>
         </div>
@@ -399,10 +397,13 @@ export default function ForRestaurantsPage() {
           {/* Pro */}
           <div style={{ background: 'rgba(232,255,71,0.04)', border: '1px solid rgba(232,255,71,0.25)', borderRadius: 'var(--radius-xl)', padding: 'var(--space-8)' }}>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--color-accent)', marginBottom: 'var(--space-2)' }}>
-              Pro — coming soon
+              Pro
             </div>
-            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 'var(--text-3xl)', color: 'var(--color-text-primary)', letterSpacing: '-0.03em', marginBottom: 'var(--space-6)' }}>
-              TBD
+            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 'var(--text-3xl)', color: 'var(--color-text-primary)', letterSpacing: '-0.03em', marginBottom: '4px' }}>
+              $50<span style={{ fontSize: 'var(--text-lg)', fontWeight: 400 }}>/mo</span>
+            </div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-6)' }}>
+              or $500/yr — save 2 months
             </div>
             {[
               'Everything in Free',
@@ -424,29 +425,24 @@ export default function ForRestaurantsPage() {
         </div>
       </div>
 
-      {/* ── Restaurant waitlist CTA ── */}
-      <div className="cs-section--dark" id="waitlist-form">
+      {/* ── CTA ── */}
+      <div className="cs-section--dark">
         <div className="cs-section cs-section--tight" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-6)' }}>
-          <h2 className="cs-h2">Be first to claim<br />your listing in <em>Minneapolis.</em></h2>
+          <h2 className="cs-h2">Your listing is waiting.<br /><em>Claim it free.</em></h2>
           <p className="cs-body" style={{ textAlign: 'center', margin: '0 auto' }}>
-            We'll notify you the moment we launch so you can claim your
-            restaurant before anyone else does.
+            Minneapolis diners are already finding you on Restau-RANT. Claim your listing
+            and take control — respond to reviews, tell your story, and see who's showing up.
           </p>
-          <div style={{ display: 'flex', gap: 'var(--space-3)', maxWidth: '460px', width: '100%' }}>
-            <input
-              type="email"
-              className="cs-waitlist__input"
-              placeholder="you@yourrestaurant.com"
-            />
-            <button className="cs-waitlist__btn">Notify me</button>
+          <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <Link to="/" className="cs-btn cs-btn--accent">Find your listing →</Link>
+            <Link to="/restaurant/submit" className="cs-btn cs-btn--ghost">Add your restaurant</Link>
           </div>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--color-text-secondary)', opacity: 0.6, letterSpacing: '0.06em' }}>
-            No spam. We'll only email you when we launch.
+            Free to claim · No credit card required
           </span>
         </div>
       </div>
 
-      <CSFooter />
     </div>
   )
 }
