@@ -20,8 +20,8 @@ function App() {
     <>
       <PreviewBanner />
     <Routes>
-      {/* ── Coming soon (no app navbar) ── */}
-      <Route path="/"                element={<ComingSoonPage />} />
+      {/* ── Root → app ── */}
+      <Route path="/"                element={<Navigate to="/app" replace />} />
       <Route path="/coming-soon"     element={<ComingSoonPage />} />
       <Route path="/for-foodies"     element={<ForFoodiesPage />} />
       <Route path="/for-restaurants" element={<ForRestaurantsPage />} />

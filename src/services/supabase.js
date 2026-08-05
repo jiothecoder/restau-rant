@@ -170,12 +170,31 @@ export async function getReviewsByUser(userId) {
 }
 
 export async function createReview(review) {
-  if (!supabase) return { error: { message: 'Supabase not configured' } }
-  return supabase
-    .from('reviews')
-    .insert(review)
-    .select()
-    .single()
+  if (!supabase || !supabaseUrl || !supabaseKey) return { error: { message: 'Supabase not configured' } }
+
+  // Refresh the session first — prevents silent failures when the user
+  // has been on the page long enough for the JWT to go stale
+  const { data: { session } } = await supabase.auth.getSession()
+  const token = session?.access_token ?? supabaseKey
+
+  const res = await fetch(`${supabaseUrl}/rest/v1/reviews`, {
+    method: 'POST',
+    headers: {
+      'apikey':        supabaseKey,
+      'Authorization': `Bearer ${token}`,
+      'Content-Type':  'application/json',
+      'Prefer':        'return=representation',
+    },
+    body: JSON.stringify(review),
+  })
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    return { data: null, error: { message: err.message || `HTTP ${res.status}` } }
+  }
+
+  const rows = await res.json()
+  return { data: rows[0] ?? null, error: null }
 }
 
 export async function deleteReview(reviewId) {
