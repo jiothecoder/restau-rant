@@ -19,8 +19,11 @@ create table public.profiles (
   banner_url    text,
   verified      boolean     not null default false,  -- RANTER SMS verified
   points        integer     not null default 0,
-  account_type  text        not null default 'consumer'
-                            check (account_type in ('consumer', 'business')),
+  account_type              text        not null default 'consumer'
+                                        check (account_type in ('consumer', 'business')),
+  pro                       boolean     not null default false,
+  stripe_customer_id        text        unique,
+  stripe_subscription_id    text        unique,
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );

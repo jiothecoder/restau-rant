@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useUpgrade } from '../hooks/useUpgrade'
 import { restaurants as mockRestaurants } from '../data/restaurants'
 import { reviews as mockReviews } from '../data/reviews'
 import {
@@ -174,7 +175,7 @@ function ReviewCard({ review }) {
 
 // ─── Locked Pro panel ─────────────────────────────────────────────────────────
 
-function LockedPanel({ title, body, fakeContent }) {
+function LockedPanel({ title, body, fakeContent, onUpgrade, upgrading }) {
   return (
     <div className="dashboard-locked-panel">
       <div className="dashboard-locked-panel__blur-content">
@@ -184,7 +185,13 @@ function LockedPanel({ title, body, fakeContent }) {
         <div className="dashboard-locked-panel__icon">🔒</div>
         <div className="dashboard-locked-panel__title">{title}</div>
         <div className="dashboard-locked-panel__body">{body}</div>
-        <button className="dashboard-locked-panel__btn">Upgrade to Pro</button>
+        <button
+          className="dashboard-locked-panel__btn"
+          onClick={onUpgrade}
+          disabled={upgrading}
+        >
+          {upgrading ? 'Redirecting…' : 'Upgrade to Pro'}
+        </button>
       </div>
     </div>
   )
@@ -193,22 +200,35 @@ function LockedPanel({ title, body, fakeContent }) {
 // ─── DashboardPage ────────────────────────────────────────────────────────────
 
 export default function DashboardPage() {
-  const { user, profile, isLoggedIn, isBusiness, loading } = useAuth()
-  const navigate = useNavigate()
+  const { user, profile, isLoggedIn, isBusiness, isPro, loading, refreshProfile } = useAuth()
+  const navigate      = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const { startUpgrade, loading: upgrading } = useUpgrade()
 
   const [activeTab,    setActiveTab]    = useState('overview')
   const [restaurant,   setRestaurant]   = useState(null)
   const [reviews,      setReviews]      = useState([])
   const [viewsData,    setViewsData]    = useState([])
   const [dataLoading,  setDataLoading]  = useState(true)
-  const [listingForm,  setListingForm]  = useState(null)   // populated when restaurant loads
+  const [listingForm,  setListingForm]  = useState(null)
   const [listingSaving, setListingSaving] = useState(false)
   const [listingSaved,  setListingSaved]  = useState(false)
+  const [showUpgradedBanner, setShowUpgradedBanner] = useState(false)
 
   // Redirect if not logged in
   useEffect(() => {
     if (!loading && !isLoggedIn) navigate('/')
   }, [loading, isLoggedIn, navigate])
+
+  // Handle Stripe success redirect
+  useEffect(() => {
+    if (searchParams.get('upgraded') === '1') {
+      setShowUpgradedBanner(true)
+      setSearchParams({}, { replace: true })
+      refreshProfile()
+      setTimeout(() => setShowUpgradedBanner(false), 6000)
+    }
+  }, [searchParams, setSearchParams, refreshProfile])
 
   // Load restaurant + reviews
   useEffect(() => {
@@ -318,6 +338,21 @@ export default function DashboardPage() {
   return (
     <div className="dashboard">
 
+      {/* ── Pro upgrade success banner ── */}
+      {showUpgradedBanner && (
+        <div style={{
+          position: 'fixed', top: 'calc(var(--navbar-height) + var(--preview-banner-height, 0px) + 12px)',
+          left: '50%', transform: 'translateX(-50%)',
+          background: 'var(--color-accent)', color: '#0e0e0e',
+          padding: '10px 24px', borderRadius: '999px',
+          fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)', fontWeight: 600,
+          zIndex: 9999, whiteSpace: 'nowrap',
+          boxShadow: '0 4px 24px rgba(0,0,0,0.3)',
+        }}>
+          ⚡ You're now on Pro — welcome aboard!
+        </div>
+      )}
+
       {/* ── Sidebar ── */}
       <aside className="dashboard-sidebar">
         <div className="dashboard-sidebar__restaurant">
@@ -342,13 +377,29 @@ export default function DashboardPage() {
           </button>
         ))}
 
-        <div className="dashboard-sidebar__upgrade">
-          <div className="dashboard-sidebar__upgrade-title">⚡ Upgrade to Pro</div>
-          <div className="dashboard-sidebar__upgrade-body">
-            Unlock advanced analytics, customer insights, and promoted placement.
+        {!isPro && (
+          <div className="dashboard-sidebar__upgrade">
+            <div className="dashboard-sidebar__upgrade-title">⚡ Upgrade to Pro</div>
+            <div className="dashboard-sidebar__upgrade-body">
+              Unlock advanced analytics, customer insights, and promoted placement.
+            </div>
+            <button
+              className="dashboard-sidebar__upgrade-btn"
+              onClick={() => startUpgrade('monthly')}
+              disabled={upgrading}
+            >
+              {upgrading ? 'Redirecting…' : 'Upgrade — $50/mo'}
+            </button>
+            <button
+              className="dashboard-sidebar__upgrade-btn"
+              style={{ marginTop: 'var(--space-2)', background: 'transparent', border: '1px solid rgba(232,255,71,0.3)', color: 'var(--color-accent)' }}
+              onClick={() => startUpgrade('yearly')}
+              disabled={upgrading}
+            >
+              $500/yr — 2 months free
+            </button>
           </div>
-          <button className="dashboard-sidebar__upgrade-btn">Upgrade</button>
-        </div>
+        )}
       </aside>
 
       {/* ── Main ── */}
@@ -482,6 +533,8 @@ export default function DashboardPage() {
               <LockedPanel
                 title="Customer Insights"
                 body="Upgrade to Pro to see who's visiting, when they come, and what they search."
+                onUpgrade={() => startUpgrade('monthly')}
+                upgrading={upgrading}
                 fakeContent={
                   <div>
                     <div className="dashboard-panel__header">
@@ -598,7 +651,7 @@ export default function DashboardPage() {
         )}
 
         {/* ── Pro tabs (locked) ── */}
-        {(activeTab === 'analytics' || activeTab === 'insights') && (
+        {(activeTab === 'analytics' || activeTab === 'insights') && !isPro && (
           <div className="dashboard-grid dashboard-grid--full">
             <LockedPanel
               title={activeTab === 'analytics' ? 'Full Analytics' : 'Customer Insights'}
@@ -611,6 +664,8 @@ export default function DashboardPage() {
                   <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-text-secondary)' }}>Chart data</span>
                 </div>
               }
+              onUpgrade={() => startUpgrade('monthly')}
+              upgrading={upgrading}
             />
           </div>
         )}

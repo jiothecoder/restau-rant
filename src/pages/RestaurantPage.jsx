@@ -749,6 +749,21 @@ export default function RestaurantPage() {
         </div>
       </div>
 
+      {/* ── Unclaimed notice ── */}
+      {!claimed && (
+        <div className="unclaimed-notice">
+          <div className="unclaimed-notice__left">
+            <span className="unclaimed-notice__icon">⚠</span>
+            <span className="unclaimed-notice__text">
+              This listing hasn't been verified by the business owner. Some information may be inaccurate.
+            </span>
+          </div>
+          <Link to={`/claim/${restaurant.slug}`} className="unclaimed-notice__cta">
+            Is this your restaurant? Claim it free →
+          </Link>
+        </div>
+      )}
+
       {/* Tab bar */}
       <div className="tab-bar" role="tablist">
         <div className="tab-bar__inner">

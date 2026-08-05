@@ -62,6 +62,7 @@ export function AuthProvider({ children }) {
   const isVerified     = profile?.verified ?? false
   const isBusiness     = profile?.account_type === 'business'
   const isConsumer     = profile?.account_type === 'consumer'
+  const isPro          = profile?.pro ?? false
   const displayName    = profile?.username ?? user?.email?.split('@')[0] ?? 'User'
   const avatarUrl      = profile?.avatar_url ?? null
   const points         = profile?.points ?? 0
@@ -84,6 +85,7 @@ export function AuthProvider({ children }) {
     isVerified,
     isBusiness,
     isConsumer,
+    isPro,
     displayName,
     avatarUrl,
     points,
