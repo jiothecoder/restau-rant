@@ -1,18 +1,26 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
-import { restaurants } from '../data/restaurants'
+import { getRestaurants } from '../services/supabase'
 import './SearchPage.css'
 
-function PriceDisplay({ range }) {
-  return (
-    <span>
-      {'$'.repeat(range)}
-      <span style={{ opacity: 0.3 }}>{'$'.repeat(4 - range)}</span>
-    </span>
-  )
+// ─── Normalize Supabase row → component shape ─────────────────────────────────
+
+function normalizeRestaurant(r) {
+  const ratings       = (r.reviews || []).map(rv => rv.rating)
+  const totalReviews  = ratings.length
+  const averageRating = totalReviews > 0
+    ? ratings.reduce((sum, n) => sum + n, 0) / totalReviews
+    : 0
+  return {
+    ...r,
+    priceRange:  r.price_range  ?? r.priceRange  ?? 0,
+    coverImage:  r.cover_image  ?? r.coverImage  ?? null,
+    tags:        r.tags         ?? [],
+    stats: { averageRating, totalReviews },
+  }
 }
 
-const ALL_CUISINES = [...new Set(restaurants.map(r => r.cuisine))].sort()
+// ─── Constants ────────────────────────────────────────────────────────────────
 
 const PRICE_OPTIONS = [
   { value: 1, label: '$'    },
@@ -28,6 +36,19 @@ const SORT_OPTIONS = [
   { value: 'price-desc', label: 'Price: High–Low' },
 ]
 
+const PLACEHOLDER_IMAGE = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80'
+
+// ─── Components ───────────────────────────────────────────────────────────────
+
+function PriceDisplay({ range }) {
+  return (
+    <span>
+      {'$'.repeat(range)}
+      <span style={{ opacity: 0.3 }}>{'$'.repeat(4 - range)}</span>
+    </span>
+  )
+}
+
 function SearchIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -38,7 +59,7 @@ function SearchIcon() {
   )
 }
 
-function FilterSidebar({ filters, setFilters }) {
+function FilterSidebar({ filters, setFilters, cuisines }) {
   function toggleCuisine(cuisine) {
     setFilters(f => ({
       ...f,
@@ -73,27 +94,29 @@ function FilterSidebar({ filters, setFilters }) {
         )}
       </div>
 
-      <div className="filter-card">
-        <span className="filter-card__label">Cuisine</span>
-        <div className="filter-pills">
-          {ALL_CUISINES.map(cuisine => (
-            <button
-              key={cuisine}
-              className={`filter-pill${filters.cuisines.includes(cuisine) ? ' filter-pill--active' : ''}`}
-              onClick={() => toggleCuisine(cuisine)}
-            >
-              {cuisine}
-            </button>
-          ))}
+      {cuisines.length > 0 && (
+        <div className="filter-card">
+          <span className="filter-card__label">Cuisine</span>
+          <div className="filter-pills">
+            {cuisines.map(cuisine => (
+              <button
+                key={cuisine}
+                className={`filter-pill${filters.cuisines.includes(cuisine) ? ' filter-pill--active' : ''}`}
+                onClick={() => toggleCuisine(cuisine)}
+              >
+                {cuisine}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="filter-card">
-        <span className="filter-card__label">City or neighborhood</span>
+        <span className="filter-card__label">Neighborhood</span>
         <input
           type="text"
           className="filter-city-input"
-          placeholder="e.g. Brooklyn, Koreatown..."
+          placeholder="e.g. Northeast, Uptown…"
           value={filters.city}
           onChange={e => setFilters(f => ({ ...f, city: e.target.value }))}
         />
@@ -124,7 +147,12 @@ function ResultCard({ restaurant }) {
   return (
     <Link to={`/restaurant/${slug}`} className="result-card">
       <div className="result-card__image-wrapper">
-        <img src={coverImage} alt={name} className="result-card__image" loading="lazy" />
+        <img
+          src={coverImage || PLACEHOLDER_IMAGE}
+          alt={name}
+          className="result-card__image"
+          loading="lazy"
+        />
         <div className="result-card__price"><PriceDisplay range={priceRange} /></div>
       </div>
       <div className="result-card__body">
@@ -132,21 +160,31 @@ function ResultCard({ restaurant }) {
           <div className="result-card__top">
             <h3 className="result-card__name">{name}</h3>
             <div className="result-card__rating">
-              <span className="result-card__rating-score">{stats.averageRating.toFixed(1)}</span>
-              <span className="result-card__rating-count">{stats.totalReviews.toLocaleString()} rants</span>
+              {stats.totalReviews > 0 ? (
+                <>
+                  <span className="result-card__rating-score">{stats.averageRating.toFixed(1)}</span>
+                  <span className="result-card__rating-count">{stats.totalReviews.toLocaleString()} rants</span>
+                </>
+              ) : (
+                <span className="result-card__rating-count">No reviews yet</span>
+              )}
             </div>
           </div>
           <div className="result-card__meta">
             <span>{cuisine}</span>
-            <span className="result-card__meta-dot" aria-hidden="true" />
-            <span>{neighborhood}</span>
+            {neighborhood && (
+              <>
+                <span className="result-card__meta-dot" aria-hidden="true" />
+                <span>{neighborhood}</span>
+              </>
+            )}
             <span className="result-card__meta-dot" aria-hidden="true" />
             <span>{city}, {state}</span>
           </div>
         </div>
         <div className="result-card__bottom">
           <div className="result-card__tags">
-            {tags.slice(0, 3).map(tag => (
+            {(tags || []).slice(0, 3).map(tag => (
               <span key={tag} className="result-card__tag">{tag}</span>
             ))}
           </div>
@@ -160,35 +198,63 @@ function ResultCard({ restaurant }) {
   )
 }
 
+// ─── SearchPage ───────────────────────────────────────────────────────────────
+
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const queryFromUrl = searchParams.get('q') || ''
   const [inputValue, setInputValue] = useState(queryFromUrl)
   const [sort, setSort]             = useState('rating')
   const [filters, setFilters]       = useState({ cuisines: [], prices: [], city: '' })
+  const [allRestaurants, setAllRestaurants] = useState([])
+  const [loading, setLoading]       = useState(true)
 
   useEffect(() => { setInputValue(queryFromUrl) }, [queryFromUrl])
+
+  // Load all restaurants once on mount
+  useEffect(() => {
+    let cancelled = false
+    async function load() {
+      setLoading(true)
+      const { data, error } = await getRestaurants()
+      if (!cancelled && !error && data) {
+        setAllRestaurants(data.map(normalizeRestaurant))
+      }
+      if (!cancelled) setLoading(false)
+    }
+    load()
+    return () => { cancelled = true }
+  }, [])
+
+  // Derive cuisine list from real data
+  const cuisines = useMemo(
+    () => [...new Set(allRestaurants.map(r => r.cuisine).filter(Boolean))].sort(),
+    [allRestaurants]
+  )
 
   const results = useMemo(() => {
     if (!queryFromUrl.trim()) return []
     const q = queryFromUrl.toLowerCase().trim()
-    return restaurants.filter(r => {
+    return allRestaurants.filter(r => {
       const textMatch =
-        r.name.toLowerCase().includes(q) ||
-        r.cuisine.toLowerCase().includes(q) ||
-        r.neighborhood.toLowerCase().includes(q) ||
-        r.city.toLowerCase().includes(q) ||
-        r.tags.some(t => t.toLowerCase().includes(q))
+        r.name?.toLowerCase().includes(q) ||
+        r.cuisine?.toLowerCase().includes(q) ||
+        r.neighborhood?.toLowerCase().includes(q) ||
+        r.city?.toLowerCase().includes(q) ||
+        (r.tags || []).some(t => t.toLowerCase().includes(q))
       if (!textMatch) return false
       if (filters.cuisines.length > 0 && !filters.cuisines.includes(r.cuisine)) return false
       if (filters.prices.length > 0 && !filters.prices.includes(r.priceRange)) return false
       if (filters.city.trim()) {
         const cityQ = filters.city.toLowerCase().trim()
-        if (!r.city.toLowerCase().includes(cityQ) && !r.neighborhood.toLowerCase().includes(cityQ) && !r.state.toLowerCase().includes(cityQ)) return false
+        if (
+          !r.city?.toLowerCase().includes(cityQ) &&
+          !r.neighborhood?.toLowerCase().includes(cityQ)
+        ) return false
       }
       return true
     })
-  }, [queryFromUrl, filters])
+  }, [queryFromUrl, filters, allRestaurants])
 
   const sorted = useMemo(() => {
     const list = [...results]
@@ -219,9 +285,11 @@ export default function SearchPage() {
           <h1 className="search-page__headline">
             Results for <span className="search-page__headline-query">"{queryFromUrl}"</span>
           </h1>
-          <p className="search-page__meta">
-            <span>{sorted.length}</span> {sorted.length === 1 ? 'restaurant' : 'restaurants'} found
-          </p>
+          {!loading && (
+            <p className="search-page__meta">
+              <span>{sorted.length}</span> {sorted.length === 1 ? 'restaurant' : 'restaurants'} found
+            </p>
+          )}
         </div>
       )}
 
@@ -231,7 +299,7 @@ export default function SearchPage() {
           <input
             type="search"
             className="search-page__input"
-            placeholder="Search restaurants, cuisines, cities..."
+            placeholder="Search restaurants, cuisines, neighborhoods..."
             value={inputValue}
             onChange={e => setInputValue(e.target.value)}
             aria-label="Search restaurants"
@@ -245,17 +313,17 @@ export default function SearchPage() {
         <div className="search-prompt">
           <div className="search-prompt__icon">🔍</div>
           <h2 className="search-prompt__title">What are you looking for?</h2>
-          <p className="search-prompt__sub">Search by restaurant name, cuisine, city, or neighborhood.</p>
+          <p className="search-prompt__sub">Search by restaurant name, cuisine, or neighborhood.</p>
         </div>
       )}
 
       {hasQuery && (
         <div className="search-page__body">
-          <FilterSidebar filters={filters} setFilters={setFilters} />
+          <FilterSidebar filters={filters} setFilters={setFilters} cuisines={cuisines} />
           <div className="search-results">
             <div className="search-results__toolbar">
               <span className="search-results__count">
-                <span>{sorted.length}</span> {sorted.length === 1 ? 'result' : 'results'}
+                {loading ? '…' : <><span>{sorted.length}</span> {sorted.length === 1 ? 'result' : 'results'}</>}
               </span>
               <div className="search-results__sort">
                 <span className="search-results__sort-label">Sort</span>
@@ -266,7 +334,11 @@ export default function SearchPage() {
                 </select>
               </div>
             </div>
-            {sorted.length === 0 ? (
+            {loading ? (
+              <div className="search-empty">
+                <p className="search-empty__sub">Loading…</p>
+              </div>
+            ) : sorted.length === 0 ? (
               <div className="search-empty">
                 <h2 className="search-empty__title">No results found.</h2>
                 <p className="search-empty__sub">Nothing matched <strong>"{queryFromUrl}"</strong> with your current filters.</p>

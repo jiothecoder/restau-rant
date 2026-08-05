@@ -2,8 +2,6 @@ import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useUpgrade } from '../hooks/useUpgrade'
-import { restaurants as mockRestaurants } from '../data/restaurants'
-import { reviews as mockReviews } from '../data/reviews'
 import {
   getRestaurantByOwner,
   getReviewsByRestaurant,
@@ -55,13 +53,6 @@ function buildViewsChartData(viewRows) {
     if (counts[day] !== undefined) counts[day]++
   })
   return days.map(d => counts[d])
-}
-
-// Mock chart data for dev mode
-function mockViewsData() {
-  return Array.from({ length: 30 }, (_, i) =>
-    Math.floor(180 + Math.random() * 80 + i * 18 + Math.random() * 40)
-  )
 }
 
 // ─── Nav items ────────────────────────────────────────────────────────────────
@@ -238,7 +229,6 @@ export default function DashboardPage() {
       setDataLoading(true)
 
       if (isSupabaseReady()) {
-        // Real data path
         const { data: rest } = await getRestaurantByOwner(user.id)
         if (rest) {
           setRestaurant(rest)
@@ -247,15 +237,6 @@ export default function DashboardPage() {
           const { data: views } = await getRestaurantViewsLast30Days(rest.id)
           setReviews(revs || [])
           setViewsData(buildViewsChartData(views || []))
-        }
-      } else {
-        // Dev mode — use mock data for the first claimed restaurant
-        const mockRest = mockRestaurants.find(r => r.claimed)
-        if (mockRest) {
-          setRestaurant(mockRest)
-          setListingForm({ name: mockRest.name || '', cuisine: mockRest.cuisine || '', address: mockRest.address || '', phone: mockRest.phone || '', website: mockRest.website || '' })
-          setReviews(mockReviews.filter(r => r.restaurantId === mockRest.id))
-          setViewsData(mockViewsData())
         }
       }
 

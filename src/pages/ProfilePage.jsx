@@ -2,9 +2,6 @@ import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { supabase, isSupabaseReady, updateProfile, deleteReview, uploadAvatar, uploadBanner } from '../services/supabase'
-import { restaurants as mockRestaurants } from '../data/restaurants'
-import { reviews as mockReviews } from '../data/reviews'
-import { users as mockUsers } from '../data/users'
 import './ProfilePage.css'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
@@ -304,26 +301,6 @@ export default function ProfilePage() {
           if (!cancelled) {
             setUserRants(revs || [])
           }
-        } else {
-          // Mock data fallback — use u4 as default
-          const mockUser = mockUsers.find(u => u.id === (urlUserId || 'u4')) || mockUsers[3]
-          if (!cancelled) {
-            setViewedProfile({
-              id:           mockUser.id,
-              username:     mockUser.name,
-              bio:          mockUser.bio,
-              avatar_url:   mockUser.avatar,
-              verified:     mockUser.verified,
-              points:       mockUser.points,
-              account_type: 'consumer',
-              created_at:   mockUser.joinDate,
-            })
-            setUserRants(
-              mockReviews
-                .filter(r => r.userId === mockUser.id)
-                .sort((a, b) => new Date(b.date) - new Date(a.date))
-            )
-          }
         }
       } catch (err) {
         console.error('ProfilePage load error:', err)
@@ -611,9 +588,7 @@ export default function ProfilePage() {
           <div key={viewMode}>
             {userRants.map((rant, i) => {
               // Handle both Supabase nested shape and mock data shape
-              const restaurant = rant.restaurants
-                || mockRestaurants.find(r => r.id === rant.restaurantId)
-                || null
+              const restaurant = rant.restaurants || null
 
               const handleDelete = isOwnProfile
                 ? id => setUserRants(prev => prev.filter(r => r.id !== id))

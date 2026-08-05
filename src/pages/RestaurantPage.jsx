@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { restaurants as mockRestaurants } from '../data/restaurants'
-import { reviews as mockReviews } from '../data/reviews'
 import { supabase, isSupabaseReady, logRestaurantView, markHelpful, unmarkHelpful, deleteReview } from '../services/supabase'
 import { useAuth } from '../context/AuthContext'
 import WriteRantModal from '../components/ui/WriteRantModal'
@@ -631,28 +629,13 @@ export default function RestaurantPage() {
               if (!cancelled) setRestaurantReviews(revs)
               logRestaurantView(rest.id)
             } else {
-              // Not in Supabase — try mock data
-              const mock = mockRestaurants.find(r => r.slug === slug)
-              setRestaurant(mock || null)
-              setRestaurantReviews(mock ? mockReviews.filter(r => r.restaurantId === mock.id) : [])
+              if (!cancelled) setRestaurant(null)
             }
-          }
-        } else {
-          // No Supabase — use mock data
-          const mock = mockRestaurants.find(r => r.slug === slug)
-          if (!cancelled) {
-            setRestaurant(mock || null)
-            setRestaurantReviews(mock ? mockReviews.filter(r => r.restaurantId === mock.id) : [])
           }
         }
       } catch (err) {
         console.error('RestaurantPage load error:', err)
-        // Fall back to mock
-        const mock = mockRestaurants.find(r => r.slug === slug)
-        if (!cancelled) {
-          setRestaurant(mock || null)
-          setRestaurantReviews(mock ? mockReviews.filter(r => r.restaurantId === mock.id) : [])
-        }
+        if (!cancelled) setRestaurant(null)
       } finally {
         clearTimeout(safetyTimer)
         if (!cancelled) setLoading(false)

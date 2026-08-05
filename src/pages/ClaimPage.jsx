@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { restaurants as mockRestaurants } from '../data/restaurants'
 import { supabase, isSupabaseReady, claimRestaurant } from '../services/supabase'
 import AuthModal from '../components/ui/AuthModal'
 import './ClaimPage.css'
@@ -339,7 +338,7 @@ export default function ClaimPage() {
   const [claimError, setClaimError] = useState(null)
   const [showAuth,   setShowAuth]   = useState(false)
 
-  // Load restaurant from Supabase or mock
+  // Load restaurant from Supabase
   useEffect(() => {
     async function load() {
       setPageLoading(true)
@@ -349,14 +348,7 @@ export default function ClaimPage() {
           .select('*, reviews(rating)')
           .eq('slug', slug)
           .single()
-        if (data && !error) {
-          setRestaurant(data)
-        } else {
-          // Fall back to mock
-          setRestaurant(mockRestaurants.find(r => r.slug === slug) || null)
-        }
-      } else {
-        setRestaurant(mockRestaurants.find(r => r.slug === slug) || null)
+        setRestaurant(data && !error ? data : null)
       }
       setPageLoading(false)
     }
