@@ -683,12 +683,16 @@ export default function RestaurantPage() {
   const averageRating = restaurantReviews.length
     ? (restaurantReviews.reduce((s, r) => s + r.rating, 0) / restaurantReviews.length)
     : (stats.averageRating || 0)
+  const ratingBreakdown = restaurantReviews.reduce((acc, r) => {
+    acc[r.rating] = (acc[r.rating] || 0) + 1
+    return acc
+  }, {})
 
   // Augment the restaurant object with live-computed stats so all child
   // components (InfoSidebar, KitchenTab, etc.) get the correct counts
   const restaurantWithStats = {
     ...restaurant,
-    stats: { ...stats, totalReviews, averageRating },
+    stats: { ...stats, totalReviews, averageRating, ratingBreakdown },
   }
 
   const photoCount = restaurantReviews.reduce((acc, r) => acc + (r.photos?.length || 0), 0)
