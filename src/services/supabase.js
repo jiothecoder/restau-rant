@@ -339,6 +339,16 @@ export async function uploadAvatar(userId, file) {
   return { url: data.publicUrl }
 }
 
+export async function uploadBanner(userId, file) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  const ext  = file.name.split('.').pop()
+  const path = `${userId}/banner.${ext}`
+  const { error } = await supabase.storage.from('avatars').upload(path, file, { upsert: true })
+  if (error) return { error }
+  const { data } = supabase.storage.from('avatars').getPublicUrl(path)
+  return { url: data.publicUrl }
+}
+
 export async function uploadReviewPhoto(userId, file, index) {
   if (!supabase) return { error: { message: 'Supabase not configured' } }
   const ext  = file.name.split('.').pop()

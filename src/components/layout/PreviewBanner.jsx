@@ -10,7 +10,6 @@ export default function PreviewBanner() {
     }
   }, [])
 
-
   return (
     <div style={{
       position:       'fixed',
@@ -31,23 +30,23 @@ export default function PreviewBanner() {
       letterSpacing:  '0.04em',
     }}>
       <span style={{
-        background:   'rgba(232,255,71,0.12)',
-        color:        '#e8ff47',
-        fontWeight:   700,
-        padding:      '2px 8px',
-        borderRadius: '4px',
-        fontSize:     '10px',
-        letterSpacing:'0.08em',
-        textTransform:'uppercase',
+        background:    'rgba(232,255,71,0.12)',
+        color:         '#e8ff47',
+        fontWeight:    700,
+        padding:       '2px 8px',
+        borderRadius:  '4px',
+        fontSize:      '10px',
+        letterSpacing: '0.08em',
+        textTransform: 'uppercase',
       }}>
-        Preview
+        Beta
       </span>
-      Found a bug? Email{' '}
+      We're still cooking — noticed something off?{' '}
       <a
-        href="mailto:hello@restau-rant.com"
+        href="mailto:hello@restau-rant.com?subject=Bug report"
         style={{ color: 'var(--color-text-primary)', textDecoration: 'underline' }}
       >
-        hello@restau-rant.com
+        Let us know
       </a>
     </div>
   )

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { supabase, isSupabaseReady, updateProfile, deleteReview } from '../services/supabase'
+import { supabase, isSupabaseReady, updateProfile, deleteReview, uploadAvatar, uploadBanner } from '../services/supabase'
 import { restaurants as mockRestaurants } from '../data/restaurants'
 import { reviews as mockReviews } from '../data/reviews'
 import { users as mockUsers } from '../data/users'
@@ -259,6 +259,10 @@ export default function ProfilePage() {
   const [editForm,      setEditForm]      = useState({ username: '', bio: '' })
   const [editSaving,    setEditSaving]    = useState(false)
   const [editError,     setEditError]     = useState(null)
+  const [avatarFile,    setAvatarFile]    = useState(null)
+  const [avatarPreview, setAvatarPreview] = useState(null)
+  const [bannerFile,    setBannerFile]    = useState(null)
+  const [bannerPreview, setBannerPreview] = useState(null)
   const usernameRef = useRef(null)
 
   // Are we viewing our own profile or someone else's?
@@ -421,6 +425,51 @@ export default function ProfilePage() {
         <div className="profile-header__identity">
           {editing ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', maxWidth: '480px' }}>
+
+              {/* Avatar upload */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+                <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>
+                  Profile photo
+                </label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+                  <div style={{ width: 56, height: 56, borderRadius: '50%', overflow: 'hidden', background: 'var(--color-bg-elevated)', border: '2px solid var(--color-border)', flexShrink: 0 }}>
+                    {(avatarPreview || avatarUrl) && (
+                      <img src={avatarPreview || avatarUrl} alt="Avatar preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    )}
+                  </div>
+                  <label style={{ cursor: 'pointer', fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--color-accent)', letterSpacing: '0.04em' }}>
+                    Choose photo
+                    <input type="file" accept="image/*" style={{ display: 'none' }} onChange={e => {
+                      const f = e.target.files?.[0]
+                      if (!f) return
+                      setAvatarFile(f)
+                      setAvatarPreview(URL.createObjectURL(f))
+                    }} />
+                  </label>
+                </div>
+              </div>
+
+              {/* Banner upload */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+                <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>
+                  Cover image
+                </label>
+                <div style={{ width: '100%', height: 80, borderRadius: 'var(--radius-md)', overflow: 'hidden', background: 'var(--color-bg-elevated)', border: '1px solid var(--color-border)', position: 'relative' }}>
+                  {(bannerPreview || bannerUrl) && (
+                    <img src={bannerPreview || bannerUrl} alt="Banner preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  )}
+                  <label style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', background: 'rgba(0,0,0,0.4)', fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: '#fff', letterSpacing: '0.04em' }}>
+                    Choose cover image
+                    <input type="file" accept="image/*" style={{ display: 'none' }} onChange={e => {
+                      const f = e.target.files?.[0]
+                      if (!f) return
+                      setBannerFile(f)
+                      setBannerPreview(URL.createObjectURL(f))
+                    }} />
+                  </label>
+                </div>
+              </div>
+
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                 <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>
                   Username
@@ -463,10 +512,22 @@ export default function ProfilePage() {
                     setEditError(null)
                     const updates = { username: editForm.username.trim(), bio: editForm.bio.trim() }
                     if (isSupabaseReady()) {
+                      if (avatarFile) {
+                        const { url, error } = await uploadAvatar(user.id, avatarFile)
+                        if (error) { setEditError('Avatar upload failed: ' + error.message); setEditSaving(false); return }
+                        updates.avatar_url = url
+                      }
+                      if (bannerFile) {
+                        const { url, error } = await uploadBanner(user.id, bannerFile)
+                        if (error) { setEditError('Cover upload failed: ' + error.message); setEditSaving(false); return }
+                        updates.banner_url = url
+                      }
                       const { error } = await updateProfile(user.id, updates)
                       if (error) { setEditError(error.message); setEditSaving(false); return }
                     }
                     setViewedProfile(p => ({ ...p, ...updates }))
+                    setAvatarFile(null)
+                    setBannerFile(null)
                     setEditSaving(false)
                     setEditing(false)
                   }}
