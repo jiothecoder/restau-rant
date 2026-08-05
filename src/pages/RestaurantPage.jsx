@@ -377,7 +377,7 @@ function InfoSidebar({ restaurant }) {
           <p className="claim-card__eyebrow">For business owners</p>
           <h3 className="claim-card__title">Is this your restaurant?</h3>
           <p className="claim-card__body">
-            <strong>{totalReviews} {totalReviews === 1 ? 'RANTer' : 'RANTers'}</strong> have reviewed this listing.
+            <strong>{totalReviews} {totalReviews === 1 ? 'RANTer' : 'RANTers'}</strong> {totalReviews === 1 ? 'has' : 'have'} reviewed this listing.
             Claim it to respond to reviews and unlock your <strong>free dashboard</strong>.
           </p>
           <Link to={`/claim/${restaurant.slug}`} className="claim-card__btn"
@@ -445,7 +445,7 @@ function KitchenTab({ restaurant, onPhotoClick }) {
           <h2 className="kitchen-claim__title">{restaurant.name} hasn't claimed this listing yet.</h2>
           <p className="kitchen-claim__body">
             This page is where restaurant owners share their story and photos.
-            <strong>{totalReviews} {totalReviews === 1 ? 'RANTer' : 'RANTers'}</strong> have already reviewed this spot.
+            <strong>{totalReviews} {totalReviews === 1 ? 'RANTer' : 'RANTers'}</strong> {totalReviews === 1 ? 'has' : 'have'} already reviewed this spot.
           </p>
           <div className="kitchen-claim__stats">
             <div className="kitchen-claim__stat">
