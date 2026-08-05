@@ -24,14 +24,14 @@ export default function Footer() {
             <Link to="/app" className="footer__link">Discover restaurants</Link>
             <Link to="/for-foodies" className="footer__link">For foodies</Link>
             <Link to="/for-restaurants" className="footer__link">For restaurants</Link>
-            <Link to="/app/restaurant/submit" className="footer__link">Add a restaurant</Link>
+            <Link to="/restaurant/submit" className="footer__link">Add a restaurant</Link>
           </div>
 
           <div className="footer__col">
             <span className="footer__col-label">Account</span>
             <Link to="/app" className="footer__link">Sign up</Link>
-            <Link to="/app/dashboard" className="footer__link">Dashboard</Link>
-            <Link to="/app/profile" className="footer__link">My profile</Link>
+            <Link to="/dashboard" className="footer__link">Dashboard</Link>
+            <Link to="/profile" className="footer__link">My profile</Link>
           </div>
 
           <div className="footer__col">

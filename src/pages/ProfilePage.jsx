@@ -247,7 +247,7 @@ const VIEW_MODES = [
 // ─── ProfilePage ──────────────────────────────────────────────────────────────
 
 export default function ProfilePage() {
-  const { user, profile, isLoggedIn } = useAuth()
+  const { user, profile, isLoggedIn, loading: authLoading } = useAuth()
   const navigate = useNavigate()
   const { userId: urlUserId } = useParams()
 
@@ -270,8 +270,9 @@ export default function ProfilePage() {
   const targetUserId = urlUserId || user?.id
 
   useEffect(() => {
+    // Wait for auth to resolve before deciding whether to redirect
+    if (authLoading) return
     if (!targetUserId) {
-      // Not logged in and no userId in URL — go home
       navigate('/app')
       return
     }
@@ -333,7 +334,7 @@ export default function ProfilePage() {
 
     load()
     return () => { cancelled = true }
-  }, [targetUserId, urlUserId, navigate])
+  }, [targetUserId, urlUserId, navigate, authLoading])
 
   if (loading) {
     return (
