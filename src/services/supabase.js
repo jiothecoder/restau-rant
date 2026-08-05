@@ -130,12 +130,20 @@ export async function getRestaurants({ city } = {}) {
 }
 
 export async function getRestaurantBySlug(slug) {
-  if (!supabase) return { data: null, error: null }
-  return supabase
-    .from('restaurants')
-    .select('*')
-    .eq('slug', slug)
-    .single()
+  if (!supabaseUrl || !supabaseKey) return { data: null, error: null }
+  const res = await fetch(
+    `${supabaseUrl}/rest/v1/restaurants?slug=eq.${encodeURIComponent(slug)}&select=*&limit=1`,
+    {
+      headers: {
+        'apikey':        supabaseKey,
+        'Authorization': `Bearer ${supabaseKey}`,
+        'Accept':        'application/json',
+      },
+    }
+  )
+  if (!res.ok) return { data: null, error: { message: `HTTP ${res.status}` } }
+  const rows = await res.json()
+  return { data: rows[0] ?? null, error: rows[0] ? null : { message: 'Not found' } }
 }
 
 export async function getRestaurantByOwner(userId) {

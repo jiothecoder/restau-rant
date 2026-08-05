@@ -608,27 +608,27 @@ export default function RestaurantPage() {
       }, 10000)
       try {
         if (isSupabaseReady()) {
-          const { data: rest, error: restErr } = await supabase
-            .from('restaurants')
-            .select('*')
-            .eq('slug', slug)
-            .single()
+          const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+          const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+          const headers     = { 'apikey': supabaseKey, 'Authorization': `Bearer ${supabaseKey}`, 'Accept': 'application/json' }
+
+          const restRes = await fetch(
+            `${supabaseUrl}/rest/v1/restaurants?slug=eq.${encodeURIComponent(slug)}&select=*&limit=1`,
+            { headers }
+          )
+          const restRows = restRes.ok ? await restRes.json() : []
+          const rest = restRows[0] ?? null
 
           if (!cancelled) {
-            if (rest && !restErr) {
+            if (rest) {
               setRestaurant(rest)
-              // !user_id tells PostgREST which FK to follow —
-              // without it, the indirect path reviews→restaurants→profiles
-              // (via claimed_by) creates ambiguity and the query silently returns null
-              const { data: revs, error: revErr } = await supabase
-                .from('reviews')
-                .select('*, profiles!user_id(id, username, avatar_url, verified, points)')
-                .eq('restaurant_id', rest.id)
-                .order('created_at', { ascending: false })
-              if (revErr) console.error('Reviews fetch error:', revErr)
-              if (!cancelled) {
-                setRestaurantReviews(revs || [])
-              }
+
+              const revRes = await fetch(
+                `${supabaseUrl}/rest/v1/reviews?restaurant_id=eq.${rest.id}&select=*,profiles!user_id(id,username,avatar_url,verified,points)&order=created_at.desc`,
+                { headers }
+              )
+              const revs = revRes.ok ? await revRes.json() : []
+              if (!cancelled) setRestaurantReviews(revs)
               logRestaurantView(rest.id)
             } else {
               // Not in Supabase — try mock data

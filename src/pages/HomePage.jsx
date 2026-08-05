@@ -59,18 +59,6 @@ function PriceDisplay({ range }) {
   )
 }
 
-// ─── Icons ───────────────────────────────────────────────────────────────────
-
-function LocationIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-      <circle cx="12" cy="10" r="3" />
-    </svg>
-  )
-}
-
 // ─── Restaurant Card ──────────────────────────────────────────────────────────
 
 const PLACEHOLDER_IMAGE = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80'
@@ -173,52 +161,6 @@ function RestaurantCard({ restaurant }) {
   )
 }
 
-// ─── Location hook ────────────────────────────────────────────────────────────
-
-const DEFAULT_CITY = 'Minneapolis'
-
-function useCity() {
-  const [city, setCity]       = useState(DEFAULT_CITY)
-  const [status, setStatus]   = useState('idle') // 'idle' | 'detecting' | 'found' | 'denied'
-
-  useEffect(() => {
-    if (!navigator.geolocation) return
-
-    setStatus('detecting')
-
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        try {
-          const { latitude, longitude } = pos.coords
-          // Open reverse-geocoding via a free API — no key required
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`
-          )
-          const data = await res.json()
-          const detectedCity =
-            data.address?.city ||
-            data.address?.town ||
-            data.address?.village ||
-            DEFAULT_CITY
-
-          setCity(detectedCity)
-          setStatus('found')
-        } catch {
-          setCity(DEFAULT_CITY)
-          setStatus('found')
-        }
-      },
-      () => {
-        // Permission denied or unavailable
-        setStatus('denied')
-      },
-      { timeout: 6000 }
-    )
-  }, [])
-
-  return { city, status, retry: () => setStatus('idle') }
-}
-
 // ─── HomePage ─────────────────────────────────────────────────────────────────
 
 export default function HomePage() {
@@ -230,25 +172,22 @@ export default function HomePage() {
   const [activeSort, setActiveSort]     = useState('rating')
   const [restaurants, setRestaurants]   = useState([])
   const [loading, setLoading]           = useState(true)
-  const { city, status } = useCity()
 
   useEffect(() => {
     let cancelled = false
-    async function fetch() {
+    async function load() {
       setLoading(true)
-      const { data, error } = await getRestaurants({ city })
+      const { data, error } = await getRestaurants()
       if (!cancelled && !error && data) {
         setRestaurants(data.map(normalizeRestaurant))
       }
       if (!cancelled) setLoading(false)
     }
-    fetch()
+    load()
     return () => { cancelled = true }
-  }, [city])
+  }, [])
 
   const sortedRestaurants = sortRestaurants(restaurants, activeSort)
-  const isDetecting = status === 'detecting'
-  const isDenied    = status === 'denied'
 
   return (
     <>
@@ -258,21 +197,14 @@ export default function HomePage() {
         {/* Eyebrow label */}
         <div className="hero__eyebrow">
           <span className="hero__eyebrow-line" aria-hidden="true" />
-          <span className="hero__eyebrow-text">
-            Restaurant Reviews
-            {isDetecting && (
-              <span className="hero__location-status"> · Locating you…</span>
-            )}
-          </span>
+          <span className="hero__eyebrow-text">Restaurant Reviews</span>
         </div>
 
         {/* Headline */}
         <h1 className="hero__headline">
           The best tables<br />
           in{' '}
-          <span className={`hero__headline-city${isDetecting ? ' hero__headline-city--loading' : ''}`}>
-            {isDetecting ? '\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0' : city}
-          </span>
+          <span className="hero__headline-city">Minneapolis</span>
           .
         </h1>
 
@@ -281,17 +213,6 @@ export default function HomePage() {
           Real reviews from <strong>verified diners</strong>. No algorithms,
           no ads — just the restaurants worth your time.
         </p>
-
-        {/* Location re-prompt if denied */}
-        {isDenied && (
-          <button
-            className="hero__location-prompt"
-            onClick={() => window.location.reload()}
-          >
-            <LocationIcon />
-            Use my location instead
-          </button>
-        )}
 
       </section>
 

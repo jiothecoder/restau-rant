@@ -37,6 +37,31 @@ const PRICE_RANGES = [
   { value: 4, label: '$$$$', desc: 'Over $60 per person'   },
 ]
 
+// Twin Cities metro — only cities we accept submissions for
+const TWIN_CITIES_CITIES = new Set([
+  'minneapolis', 'st. paul', 'saint paul', 'st paul',
+  'bloomington', 'plymouth', 'brooklyn park', 'maple grove',
+  'woodbury', 'burnsville', 'eagan', 'eden prairie',
+  'coon rapids', 'blaine', 'lakeville', 'minnetonka',
+  'apple valley', 'edina', 'st. louis park', 'saint louis park',
+  'st louis park', 'maplewood', 'roseville', 'richfield',
+  'brooklyn center', 'columbia heights', 'fridley', 'crystal',
+  'new hope', 'golden valley', 'robbinsdale', 'south st. paul',
+  'south saint paul', 'west st. paul', 'west saint paul',
+  'mendota heights', 'inver grove heights', 'cottage grove',
+  'hastings', 'stillwater', 'shakopee', 'chaska', 'chanhassen',
+  'prior lake', 'savage', 'north st. paul', 'rosemount',
+  'farmington', 'andover', 'champlin', 'anoka', 'elk river',
+  'rogers', 'osseo', 'deephaven', 'wayzata', 'excelsior',
+  'spring lake park', 'columbia heights', 'new brighton',
+  'shoreview', 'arden hills', 'white bear lake', 'vadnais heights',
+  'little canada', 'north oaks', 'gem lake', 'mahtomedi',
+])
+
+function isInTwinCities(city) {
+  return TWIN_CITIES_CITIES.has(city.toLowerCase().trim())
+}
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function slugify(name) {
@@ -343,6 +368,10 @@ export default function RestaurantSubmitPage() {
   }
 
   function handleNext() {
+    if (currentStep.key === 'basics' && form.city.trim() && !isInTwinCities(form.city)) {
+      setError("Restau-RANT is currently limited to the Twin Cities metro area. We're not able to accept listings outside Minneapolis/St. Paul and surrounding suburbs yet.")
+      return
+    }
     if (stepIndex < STEPS.length - 1) {
       setStepIndex(i => i + 1)
       setError('')
