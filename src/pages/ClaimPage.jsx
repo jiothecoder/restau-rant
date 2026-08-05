@@ -282,8 +282,11 @@ function RestaurantCard({ restaurant }) {
   const city         = restaurant.city
   const state        = restaurant.state
   const coverImage   = restaurant.coverImage || restaurant.cover_image
-  const totalReviews = restaurant.stats?.totalReviews ?? restaurant.review_count ?? 0
-  const avgRating    = restaurant.stats?.averageRating ?? restaurant.average_rating ?? 0
+  const ratings      = (restaurant.reviews || []).map(r => r.rating)
+  const totalReviews = ratings.length || restaurant.stats?.totalReviews || 0
+  const avgRating    = ratings.length
+    ? ratings.reduce((s, r) => s + r, 0) / ratings.length
+    : (restaurant.stats?.averageRating || 0)
   const monthlyViews = restaurant.stats?.monthlyViews ?? restaurant.monthly_views ?? 0
 
   return (
@@ -343,7 +346,7 @@ export default function ClaimPage() {
       if (isSupabaseReady()) {
         const { data, error } = await supabase
           .from('restaurants')
-          .select('*')
+          .select('*, reviews(rating)')
           .eq('slug', slug)
           .single()
         if (data && !error) {
