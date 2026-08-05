@@ -679,11 +679,17 @@ export default function RestaurantPage() {
 
   const heroImage  = cover_image  || coverImage
   const heroPrice  = price_range  || priceRange  || 2
-  const totalReviews  = stats.totalReviews  || restaurantReviews.length
-  const averageRating = stats.averageRating ||
-    (restaurantReviews.length
-      ? (restaurantReviews.reduce((s, r) => s + r.rating, 0) / restaurantReviews.length)
-      : 0)
+  const totalReviews  = restaurantReviews.length || stats.totalReviews  || 0
+  const averageRating = restaurantReviews.length
+    ? (restaurantReviews.reduce((s, r) => s + r.rating, 0) / restaurantReviews.length)
+    : (stats.averageRating || 0)
+
+  // Augment the restaurant object with live-computed stats so all child
+  // components (InfoSidebar, KitchenTab, etc.) get the correct counts
+  const restaurantWithStats = {
+    ...restaurant,
+    stats: { ...stats, totalReviews, averageRating },
+  }
 
   const photoCount = restaurantReviews.reduce((acc, r) => acc + (r.photos?.length || 0), 0)
     + (restaurant.kitchen_photos?.length || restaurant.kitchenContent?.photos?.length || 0)
@@ -767,7 +773,7 @@ export default function RestaurantPage() {
       {/* Tab panels */}
       {activeTab === 'rants' && (
         <RantsTab
-          restaurant={restaurant}
+          restaurant={restaurantWithStats}
           restaurantReviews={restaurantReviews}
           onPhotoClick={setLightboxSrc}
           onWriteRant={() => isLoggedIn ? setShowRantModal(true) : setShowAuthModal(true)}
@@ -775,11 +781,11 @@ export default function RestaurantPage() {
         />
       )}
       {activeTab === 'kitchen' && (
-        <KitchenTab restaurant={restaurant} onPhotoClick={setLightboxSrc} />
+        <KitchenTab restaurant={restaurantWithStats} onPhotoClick={setLightboxSrc} />
       )}
       {activeTab === 'gallery' && (
         <GalleryTab
-          restaurant={restaurant}
+          restaurant={restaurantWithStats}
           restaurantReviews={restaurantReviews}
           onPhotoClick={setLightboxSrc}
         />
