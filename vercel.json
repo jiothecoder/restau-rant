@@ -1,7 +1,12 @@
 {
   "rewrites": [
-    { "source": "/sitemap.xml",       "destination": "/api/sitemap"           },
-    { "source": "/restaurant/:slug",  "destination": "/api/og-page?slug=:slug" },
-    { "source": "/(.*)",              "destination": "/index.html"             }
-  ]
+    { "source": "/sitemap.xml",      "destination": "/api/sitemap"            },
+    { "source": "/restaurant/:slug", "destination": "/api/og-page?slug=:slug" },
+    { "source": "/(.*)",             "destination": "/index.html"             }
+  ],
+  "functions": {
+    "api/og-page.js": {
+      "includeFiles": "dist/index.html"
+    }
+  }
 }
