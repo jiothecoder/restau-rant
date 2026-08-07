@@ -253,13 +253,13 @@ export default function ProfilePage() {
   const [userRants,     setUserRants]     = useState([])
   const [viewedProfile, setViewedProfile] = useState(null)
 
-  const displayName = viewedProfile?.username || profile?.username
+  const seoName = viewedProfile?.username || profile?.username
   useSEO({
-    title: displayName
-      ? `${displayName}'s Rants — Restau-RANT Minneapolis`
+    title: seoName
+      ? `${seoName}'s Rants — Restau-RANT Minneapolis`
       : 'Profile — Restau-RANT',
-    description: displayName
-      ? `See every restaurant ${displayName} has reviewed in Minneapolis. Honest takes, no ads — only on Restau-RANT.`
+    description: seoName
+      ? `See every restaurant ${seoName} has reviewed in Minneapolis. Honest takes, no ads — only on Restau-RANT.`
       : 'View restaurant reviews and profile on Restau-RANT Minneapolis.',
   })
   const [loading,       setLoading]       = useState(true)
