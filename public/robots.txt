@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://restau-rant.com/sitemap.xml
