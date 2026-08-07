@@ -165,8 +165,8 @@ function RestaurantCard({ restaurant }) {
 
 export default function HomePage() {
   useSEO({
-    title:       'Discover Minneapolis Restaurants — Restau-RANT',
-    description: 'Find your next great meal in Minneapolis. Community-driven reviews across Northeast, North Loop, Uptown, Eat Street, and beyond. No ads, no fluff.',
+    title:       'Minneapolis Restaurant Reviews — Restau-RANT',
+    description: 'Honest restaurant reviews from real Minneapolis diners. No ads, no paid placement — just the best tables in the Twin Cities, ranked by people who actually eat out.',
   })
 
   const [activeSort, setActiveSort]     = useState('rating')

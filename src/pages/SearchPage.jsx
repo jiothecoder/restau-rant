@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { getRestaurants } from '../services/supabase'
+import { useSEO } from '../hooks/useSEO'
 import './SearchPage.css'
 
 // ─── Normalize Supabase row → component shape ─────────────────────────────────
@@ -203,6 +204,13 @@ function ResultCard({ restaurant }) {
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const queryFromUrl = searchParams.get('q') || ''
+
+  useSEO({
+    title: queryFromUrl
+      ? `"${queryFromUrl}" — Minneapolis Restaurant Search | Restau-RANT`
+      : 'Search Minneapolis Restaurants | Restau-RANT',
+    description: 'Search Minneapolis restaurants by name, cuisine, neighborhood, or vibe. Real reviews from real diners — no ads, no fluff.',
+  })
   const [inputValue, setInputValue] = useState(queryFromUrl)
   const [sort, setSort]             = useState('rating')
   const [filters, setFilters]       = useState({ cuisines: [], prices: [], city: '' })

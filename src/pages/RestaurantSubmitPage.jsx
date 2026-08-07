@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useSEO } from '../hooks/useSEO'
 import { supabase, isSupabaseReady } from '../services/supabase'
 import AuthModal from '../components/ui/AuthModal'
 import './RestaurantSubmitPage.css'
@@ -357,6 +358,11 @@ export default function RestaurantSubmitPage() {
   const [loading,    setLoading]    = useState(false)
   const [submitted,  setSubmitted]  = useState(false)
   const [showAuth,   setShowAuth]   = useState(false)
+
+  useSEO({
+    title:       'Add Your Minneapolis Restaurant — Restau-RANT',
+    description: 'List your Minneapolis restaurant on Restau-RANT for free. Get discovered by real local diners who value honest, ad-free reviews.',
+  })
 
   const currentStep = STEPS[stepIndex]
 

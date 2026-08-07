@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useUpgrade } from '../hooks/useUpgrade'
+import { useSEO } from '../hooks/useSEO'
 import {
   getRestaurantByOwner,
   getReviewsByRestaurant,
@@ -195,6 +196,11 @@ export default function DashboardPage() {
   const navigate      = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const { startUpgrade, loading: upgrading } = useUpgrade()
+
+  useSEO({
+    title:       'Restaurant Dashboard — Restau-RANT',
+    description: 'Manage your Minneapolis restaurant listing, respond to reviews, and track your performance on Restau-RANT.',
+  })
 
   const [activeTab,    setActiveTab]    = useState('overview')
   const [restaurant,   setRestaurant]   = useState(null)

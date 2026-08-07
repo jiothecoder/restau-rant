@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { supabase, isSupabaseReady, logRestaurantView, markHelpful, unmarkHelpful, deleteReview } from '../services/supabase'
 import { useAuth } from '../context/AuthContext'
+import { useSEO } from '../hooks/useSEO'
 import WriteRantModal from '../components/ui/WriteRantModal'
 import AuthModal from '../components/ui/AuthModal'
 import './RestaurantPage.css'
@@ -594,6 +595,32 @@ export default function RestaurantPage() {
   const [restaurant,        setRestaurant]        = useState(null)
   const [restaurantReviews, setRestaurantReviews] = useState([])
   const [loading,           setLoading]           = useState(true)
+
+  // ── Dynamic SEO ──────────────────────────────────────────────────────────────
+  const seoTitle = restaurant
+    ? `${restaurant.name} — ${restaurant.cuisine} in ${restaurant.neighborhood || restaurant.city}, Minneapolis | Restau-RANT`
+    : 'Restaurant | Restau-RANT'
+
+  const seoDescription = (() => {
+    if (!restaurant) return null
+    const desc = restaurant.kitchen_description
+    const rating = restaurantReviews.length
+      ? (restaurantReviews.reduce((s, r) => s + r.rating, 0) / restaurantReviews.length).toFixed(1)
+      : null
+    const reviewLine = restaurantReviews.length
+      ? `Rated ${rating}★ across ${restaurantReviews.length} ${restaurantReviews.length === 1 ? 'review' : 'reviews'}.`
+      : null
+    const base = desc
+      ? `${desc.slice(0, 120).trimEnd()}${desc.length > 120 ? '…' : ''}`
+      : `${restaurant.name} is a ${restaurant.cuisine} restaurant in ${restaurant.neighborhood || restaurant.city}, Minneapolis.`
+    return [base, reviewLine, 'Read honest reviews on Restau-RANT.'].filter(Boolean).join(' ')
+  })()
+
+  useSEO({
+    title:       seoTitle,
+    description: seoDescription,
+    image:       restaurant?.cover_image || restaurant?.coverImage || undefined,
+  })
 
   useEffect(() => {
     let cancelled = false

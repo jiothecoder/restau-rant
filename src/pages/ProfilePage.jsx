@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useSEO } from '../hooks/useSEO'
 import { supabase, isSupabaseReady, updateProfile, deleteReview, uploadAvatar, uploadBanner } from '../services/supabase'
 import './ProfilePage.css'
 
@@ -251,6 +252,16 @@ export default function ProfilePage() {
   const [viewMode,      setViewMode]      = useState('excerpt')
   const [userRants,     setUserRants]     = useState([])
   const [viewedProfile, setViewedProfile] = useState(null)
+
+  const displayName = viewedProfile?.username || profile?.username
+  useSEO({
+    title: displayName
+      ? `${displayName}'s Rants — Restau-RANT Minneapolis`
+      : 'Profile — Restau-RANT',
+    description: displayName
+      ? `See every restaurant ${displayName} has reviewed in Minneapolis. Honest takes, no ads — only on Restau-RANT.`
+      : 'View restaurant reviews and profile on Restau-RANT Minneapolis.',
+  })
   const [loading,       setLoading]       = useState(true)
   const [editing,       setEditing]       = useState(false)
   const [editForm,      setEditForm]      = useState({ username: '', bio: '' })

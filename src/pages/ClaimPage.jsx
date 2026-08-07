@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useSEO } from '../hooks/useSEO'
 import { supabase, isSupabaseReady, claimRestaurant } from '../services/supabase'
 import AuthModal from '../components/ui/AuthModal'
 import './ClaimPage.css'
@@ -337,6 +338,15 @@ export default function ClaimPage() {
   const [pageLoading, setPageLoading] = useState(true)
   const [claimError, setClaimError] = useState(null)
   const [showAuth,   setShowAuth]   = useState(false)
+
+  useSEO({
+    title: restaurant
+      ? `Claim ${restaurant.name} — Restau-RANT Minneapolis`
+      : 'Claim Your Listing — Restau-RANT',
+    description: restaurant
+      ? `Is ${restaurant.name} your restaurant? Claim your free listing on Restau-RANT to respond to reviews and manage your presence with Minneapolis diners.`
+      : 'Claim your free Minneapolis restaurant listing on Restau-RANT. Respond to reviews, tell your story, and reach real diners.',
+  })
 
   // Load restaurant from Supabase
   useEffect(() => {
