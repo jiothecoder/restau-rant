@@ -1,4 +1,12 @@
 {
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "index, follow" }
+      ]
+    }
+  ],
   "rewrites": [
     { "source": "/sitemap.xml",      "destination": "/api/sitemap"            },
     { "source": "/restaurant/:slug", "destination": "/api/og-page?slug=:slug" },
