@@ -152,21 +152,36 @@ export async function getRestaurantByOwner(userId) {
     .from('restaurants')
     .select('*')
     .eq('claimed_by', userId)
-    .single()
+    .order('claimed_at', { ascending: true })
+    .limit(1)
+    .maybeSingle()
 }
 
-export async function claimRestaurant(restaurantId, userId) {
-  if (!supabase) return { error: { message: 'Supabase not configured' } }
-  return supabase
-    .from('restaurants')
-    .update({
-      claimed: true,
-      claimed_by: userId,
-      claimed_at: new Date().toISOString(),
+// Claiming is verified server-side (emailed link) — see the send-claim-verification
+// and verify-claim edge functions. Direct client updates to ownership fields are blocked
+// by a database trigger.
+export async function callEdgeFunction(name, body) {
+  if (!supabase) return { data: null, error: { message: 'Supabase not configured' } }
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) return { data: null, error: { message: 'Please sign in first.' } }
+  try {
+    const res = await fetch(`${supabaseUrl}/functions/v1/${name}`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${session.access_token}`,
+        'apikey':        supabaseKey,
+        'Content-Type':  'application/json',
+      },
+      body: JSON.stringify(body),
     })
-    .eq('id', restaurantId)
-    .select()
-    .single()
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok || data.error) {
+      return { data: null, error: { message: data.error || `HTTP ${res.status}`, code: data.code } }
+    }
+    return { data, error: null }
+  } catch (err) {
+    return { data: null, error: { message: err.message } }
+  }
 }
 
 
@@ -178,7 +193,8 @@ export async function getReviewsByRestaurant(restaurantId) {
     .from('reviews')
     .select(`
       *,
-      profiles(id, username, avatar_url, verified, points)
+      profiles(id, username, avatar_url, verified, points),
+      review_responses(body, created_at)
     `)
     .eq('restaurant_id', restaurantId)
     .order('created_at', { ascending: false })
@@ -271,10 +287,10 @@ export async function getResponseForReview(reviewId) {
 
 // ── Dashboard analytics helpers ───────────────────────────────────────────────
 
-export async function getRestaurantViewsLast30Days(restaurantId) {
+export async function getRestaurantViewsLast30Days(restaurantId, days = 30) {
   if (!supabase) return { data: null, error: null }
   const since = new Date()
-  since.setDate(since.getDate() - 30)
+  since.setDate(since.getDate() - days)
   return supabase
     .from('restaurant_views')
     .select('viewed_at')

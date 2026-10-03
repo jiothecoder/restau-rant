@@ -7,6 +7,7 @@ import RestaurantPage from './pages/RestaurantPage'
 import ProfilePage from './pages/ProfilePage'
 import SearchPage from './pages/SearchPage'
 import ClaimPage from './pages/ClaimPage'
+import ClaimVerifyPage from './pages/ClaimVerifyPage'
 import DashboardPage from './pages/DashboardPage'
 import AuthCallbackPage from './pages/AuthCallbackPage'
 import AuthResetPage from './pages/AuthResetPage'
@@ -42,6 +43,7 @@ function App() {
                 <Route path="/search"                 element={<SearchPage />} />
                 <Route path="/my-reviews"             element={<Navigate to="/profile" replace />} />
                 <Route path="/claim/:slug"            element={<ClaimPage />} />
+                <Route path="/claim-verify"           element={<ClaimVerifyPage />} />
                 <Route path="/dashboard"              element={<DashboardPage />} />
                 <Route path="/demo"                   element={<DemoDashboardPage />} />
                 <Route path="/for-foodies"            element={<ForFoodiesPage />} />

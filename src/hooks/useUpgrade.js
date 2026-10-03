@@ -23,8 +23,8 @@ export function useUpgrade() {
           },
           body: JSON.stringify({
             plan,
-            successUrl: `${window.location.origin}/app/dashboard?upgraded=1`,
-            cancelUrl:  `${window.location.origin}/app/dashboard`,
+            successUrl: `${window.location.origin}/dashboard?upgraded=1`,
+            cancelUrl:  `${window.location.origin}/dashboard`,
           }),
         }
       )

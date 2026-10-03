@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useSEO } from '../hooks/useSEO'
-import { supabase, isSupabaseReady, claimRestaurant } from '../services/supabase'
+import { supabase, isSupabaseReady, callEdgeFunction } from '../services/supabase'
 import AuthModal from '../components/ui/AuthModal'
 import './ClaimPage.css'
 
@@ -35,15 +35,6 @@ function CheckSmallIcon() {
       <polyline points="20 6 9 17 4 12" />
     </svg>
   )
-}
-
-function validateEmailDomain(email, website) {
-  if (!email.includes('@')) return false
-  const emailDomain = email.split('@')[1]?.toLowerCase().trim()
-  if (!emailDomain) return false
-  const siteDomain = website.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].trim()
-  const siteRoot = siteDomain.split('.').slice(-2).join('.')
-  return emailDomain === siteDomain || emailDomain.endsWith(siteRoot)
 }
 
 function ClaimProgress({ stepIndex }) {
@@ -115,28 +106,23 @@ function StepConfirm({ restaurant, onNext }) {
   )
 }
 
-function StepVerify({ restaurant, onNext, onError }) {
-  const [email,     setEmail]     = useState('')
-  const [error,     setError]     = useState('')
-  const [emailSent, setEmailSent] = useState(false)
-  const [confirmed, setConfirmed] = useState(false)
-  const [loading,   setLoading]   = useState(false)
+function StepVerify({ restaurant }) {
+  const [email,   setEmail]   = useState('')
+  const [error,  setError]   = useState('')
+  const [sent,   setSent]    = useState(false)
+  const [loading, setLoading] = useState(false)
 
-  function handleSendLink() {
+  async function handleSendLink() {
     setError('')
-    if (!email.trim()) { setError('Please enter your work email address.'); return }
-    if (!email.includes('@')) { setError('Please enter a valid email address.'); return }
-    if (restaurant.website && !validateEmailDomain(email, restaurant.website)) {
-      setError(`Your email domain doesn't match ${restaurant.website}. Please use an email address from your restaurant's domain.`)
-      return
-    }
-    setEmailSent(true)
-  }
-
-  async function handleComplete() {
+    if (!email.trim() || !email.includes('@')) { setError('Please enter a valid work email address.'); return }
     setLoading(true)
-    await onNext()
+    const { error: fnError } = await callEdgeFunction('send-claim-verification', {
+      restaurantId: restaurant.id,
+      email:        email.trim(),
+    })
     setLoading(false)
+    if (fnError) { setError(fnError.message); return }
+    setSent(true)
   }
 
   return (
@@ -151,14 +137,14 @@ function StepVerify({ restaurant, onNext, onError }) {
         We'll send a confirmation link to verify you're authorized to manage this listing.
       </p>
 
-      {!emailSent && (
+      {!sent && (
         <div className="claim-field">
           <label className="claim-field__label" htmlFor="claim-email">Work email address</label>
           <input
             id="claim-email"
             type="email"
             className={`claim-field__input${error ? ' claim-field__input--error' : ''}`}
-            placeholder={restaurant.website ? `you@${restaurant.website}` : 'you@yourrestaurant.com'}
+            placeholder={restaurant.website ? `you@${restaurant.website.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0]}` : 'you@yourrestaurant.com'}
             value={email}
             onChange={e => { setEmail(e.target.value); setError('') }}
             onKeyDown={e => e.key === 'Enter' && handleSendLink()}
@@ -171,47 +157,24 @@ function StepVerify({ restaurant, onNext, onError }) {
         </div>
       )}
 
-      {emailSent && (
+      {sent && (
         <div className="claim-email-sent">
           <span className="claim-email-sent__icon">📬</span>
           <p className="claim-email-sent__text">
-            Confirmation link sent to <strong>{email}</strong>. Check your inbox and click
-            the link to verify ownership.
+            Confirmation link sent to <strong>{email}</strong>. Open it while signed in to this
+            account to finish claiming {restaurant.name}. The link expires in 24 hours.
           </p>
         </div>
       )}
 
-      {emailSent && (
-        <div
-          className="claim-checkbox-row"
-          onClick={() => setConfirmed(c => !c)}
-          role="checkbox"
-          aria-checked={confirmed}
-          tabIndex={0}
-          onKeyDown={e => e.key === 'Enter' && setConfirmed(c => !c)}
-        >
-          <div className={`claim-checkbox-row__box${confirmed ? ' claim-checkbox-row__box--checked' : ''}`}>
-            {confirmed && <CheckIcon />}
-          </div>
-          <span className="claim-checkbox-row__label">
-            I confirm I am an <strong>authorized representative</strong> of {restaurant.name} and
-            have clicked the verification link sent to <strong>{email}</strong>.
-          </span>
-        </div>
-      )}
-
       <div className="claim-actions">
-        {!emailSent ? (
-          <button className="claim-btn claim-btn--primary" onClick={handleSendLink} disabled={!email.trim()}>
-            Send verification link →
+        {!sent ? (
+          <button className="claim-btn claim-btn--primary" onClick={handleSendLink} disabled={!email.trim() || loading}>
+            {loading ? 'Sending…' : 'Send verification link →'}
           </button>
         ) : (
-          <button
-            className="claim-btn claim-btn--primary"
-            onClick={handleComplete}
-            disabled={!confirmed || loading}
-          >
-            {loading ? 'Claiming…' : 'Complete claim →'}
+          <button className="claim-btn" onClick={() => setSent(false)}>
+            Use a different email
           </button>
         )}
       </div>
@@ -219,7 +182,7 @@ function StepVerify({ restaurant, onNext, onError }) {
   )
 }
 
-function ClaimSuccess({ restaurant }) {
+export function ClaimSuccess({ restaurant }) {
   const navigate = useNavigate()
 
   return (
@@ -331,12 +294,11 @@ function RestaurantCard({ restaurant }) {
 export default function ClaimPage() {
   const { slug }   = useParams()
   const navigate   = useNavigate()
-  const { user, isLoggedIn, loading: authLoading } = useAuth()
+  const { isLoggedIn, isBusiness, loading: authLoading } = useAuth()
 
   const [stepIndex,  setStepIndex]  = useState(0)
   const [restaurant, setRestaurant] = useState(null)
   const [pageLoading, setPageLoading] = useState(true)
-  const [claimError, setClaimError] = useState(null)
   const [showAuth,   setShowAuth]   = useState(false)
 
   useSEO({
@@ -364,16 +326,6 @@ export default function ClaimPage() {
     }
     load()
   }, [slug])
-
-  async function handleClaim() {
-    if (!user || !restaurant?.id) return
-    setClaimError(null)
-    if (isSupabaseReady()) {
-      const { error } = await claimRestaurant(restaurant.id, user.id)
-      if (error) { setClaimError(error.message); return }
-    }
-    setStepIndex(2)
-  }
 
   // Show auth modal prompt if not logged in when they try to proceed
   if (!authLoading && !isLoggedIn) {
@@ -431,6 +383,23 @@ export default function ClaimPage() {
     )
   }
 
+  if (isSupabaseReady() && !isBusiness) {
+    return (
+      <div className="claim-page">
+        <div className="claim-page__main">
+          <RestaurantCard restaurant={restaurant} />
+          <div className="claim-panel">
+            <h2 className="claim-panel__title">You need a restaurant account to claim a listing.</h2>
+            <p className="claim-panel__body">
+              You're signed in with a foodie account. Sign up with a separate restaurant account
+              (using your work email) to claim {restaurant.name}.
+            </p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   const isDone = stepIndex >= STEPS.length
 
   return (
@@ -442,14 +411,7 @@ export default function ClaimPage() {
           <StepConfirm restaurant={restaurant} onNext={() => setStepIndex(1)} />
         )}
         {!isDone && stepIndex === 1 && (
-          <>
-            <StepVerify restaurant={restaurant} onNext={handleClaim} />
-            {claimError && (
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: '#ff6b6b', marginTop: 'var(--space-3)' }}>
-                Error: {claimError}
-              </div>
-            )}
-          </>
+          <StepVerify restaurant={restaurant} />
         )}
         {isDone && <ClaimSuccess restaurant={restaurant} />}
       </div>
