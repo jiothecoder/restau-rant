@@ -3,11 +3,11 @@ name: iOS — Build & Deploy to App Store
 on:
   push:
     branches: [main]
-  workflow_dispatch:         # lets you trigger manually from GitHub UI
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
-    runs-on: macos-latest    # GitHub's M1/M2 runner
+    runs-on: macos-latest
 
     steps:
       # ── 1. Source ────────────────────────────────────────────────────────────
@@ -36,12 +36,13 @@ jobs:
         run: npx cap sync ios
 
       # ── 4. CocoaPods ─────────────────────────────────────────────────────────
-      - name: Install CocoaPods
+      - name: Install CocoaPods dependencies
         run: |
           cd ios/App
           pod install --repo-update
 
-      # ── 5. Code signing ──────────────────────────────────────────────────────
+      # ── 5. Import distribution certificate ──────────────────────────────────
+      # Xcode needs the cert in the keychain even with automatic signing
       - name: Import distribution certificate
         env:
           CERT_P12_BASE64: ${{ secrets.DISTRIBUTION_CERTIFICATE_P12 }}
@@ -60,16 +61,21 @@ jobs:
 
           security list-keychain -d user -s "$KEYCHAIN_PATH"
 
-      - name: Install provisioning profile
+      # ── 6. Prepare App Store Connect API key ─────────────────────────────────
+      - name: Prepare API key
         env:
-          PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE }}
+          API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
+          API_KEY_ID:     ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
         run: |
-          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-          echo "$PROFILE_BASE64" | base64 --decode \
-            > ~/Library/MobileDevice/Provisioning\ Profiles/distribution.mobileprovision
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "$API_KEY_BASE64" | base64 --decode \
+            > ~/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8
 
-      # ── 6. Build archive ─────────────────────────────────────────────────────
+      # ── 7. Build archive (automatic signing via API key) ─────────────────────
       - name: Build Xcode archive
+        env:
+          API_KEY_ID:     ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          API_ISSUER_ID:  ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
         run: |
           xcodebuild archive \
             -workspace ios/App/App.xcworkspace \
@@ -77,13 +83,18 @@ jobs:
             -configuration Release \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -destination "generic/platform=iOS" \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
-            PROVISIONING_PROFILE_SPECIFIER="Restau-RANT Distribution" \
-            DEVELOPMENT_TEAM="${{ secrets.APPLE_TEAM_ID }}"
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8" \
+            -authenticationKeyID "$API_KEY_ID" \
+            -authenticationKeyIssuerID "$API_ISSUER_ID" \
+            DEVELOPMENT_TEAM="${{ secrets.APPLE_TEAM_ID }}" \
+            CODE_SIGN_STYLE=Automatic
 
-      # ── 7. Export IPA ────────────────────────────────────────────────────────
+      # ── 8. Export IPA ────────────────────────────────────────────────────────
       - name: Export IPA
+        env:
+          API_KEY_ID:     ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          API_ISSUER_ID:  ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" << 'PLIST'
           <?xml version="1.0" encoding="UTF-8"?>
@@ -94,11 +105,11 @@ jobs:
             <key>method</key>
             <string>app-store-connect</string>
             <key>signingStyle</key>
-            <string>manual</string>
+            <string>automatic</string>
+            <key>teamID</key>
+            <string>${{ secrets.APPLE_TEAM_ID }}</string>
             <key>stripSwiftSymbols</key>
             <true/>
-            <key>uploadBitcode</key>
-            <false/>
             <key>uploadSymbols</key>
             <true/>
           </dict>
@@ -108,19 +119,18 @@ jobs:
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export"
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8" \
+            -authenticationKeyID "$API_KEY_ID" \
+            -authenticationKeyIssuerID "$API_ISSUER_ID"
 
-      # ── 8. Upload to App Store Connect ───────────────────────────────────────
+      # ── 9. Upload to App Store Connect ───────────────────────────────────────
       - name: Upload to App Store Connect
         env:
-          API_KEY_ID:       ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
-          API_ISSUER_ID:    ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
-          API_KEY_BASE64:   ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
+          API_KEY_ID:    ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
         run: |
-          mkdir -p ~/.appstoreconnect/private_keys
-          echo "$API_KEY_BASE64" | base64 --decode \
-            > ~/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8
-
           xcrun altool --upload-app \
             --type ios \
             --file "$(find $RUNNER_TEMP/export -name '*.ipa' | head -1)" \
