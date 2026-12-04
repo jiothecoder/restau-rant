@@ -588,7 +588,7 @@ export default function DashboardPage() {
         <div style={{
           position: 'fixed', top: 'calc(var(--navbar-height) + var(--preview-banner-height, 0px) + 12px)',
           left: '50%', transform: 'translateX(-50%)',
-          background: 'var(--color-accent)', color: '#0e0e0e',
+          background: 'var(--color-accent)', color: 'var(--color-text-inverse)',
           padding: '10px 24px', borderRadius: '999px',
           fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)', fontWeight: 600,
           zIndex: 9999, whiteSpace: 'nowrap',

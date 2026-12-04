@@ -30,7 +30,7 @@ function MockDashboard() {
           <div style={{
             padding: '4px 10px',
             background: 'var(--color-verified)',
-            color: '#0e0e0e',
+            color: 'var(--color-text-inverse)',
             borderRadius: '999px',
             fontSize: '9px',
             fontFamily: 'var(--font-mono)',
@@ -153,7 +153,7 @@ function MockClaimFlow() {
                   border: `1px solid ${i < 1 ? 'var(--color-verified)' : i === 1 ? 'var(--color-accent)' : 'var(--color-border)'}`,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: '9px', fontFamily: 'var(--font-mono)',
-                  color: i < 2 ? '#0e0e0e' : 'var(--color-text-secondary)',
+                  color: i < 2 ? 'var(--color-text-inverse)' : 'var(--color-text-secondary)',
                 }}>
                   {i < 1 ? '✓' : i + 1}
                 </div>

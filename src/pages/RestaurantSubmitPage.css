@@ -110,7 +110,7 @@
 .submit-progress__dot--done {
   background: var(--color-verified);
   border-color: var(--color-verified);
-  color: #0e0e0e;
+  color: var(--color-text-inverse);
 }
 
 .submit-progress__label {
@@ -391,7 +391,7 @@
   font-size: var(--text-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #0e0e0e;
+  color: var(--color-text-inverse);
   background: var(--color-verified);
   padding: var(--space-2) var(--space-4);
   border-radius: 999px;

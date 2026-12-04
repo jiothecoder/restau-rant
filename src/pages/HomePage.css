@@ -318,7 +318,7 @@
 
 .restaurant-card__badge--verified {
   background: var(--color-verified);
-  color: #0e0e0e;
+  color: var(--color-text-inverse);
 }
 
 .restaurant-card__badge--claimed {

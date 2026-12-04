@@ -1,22 +1,22 @@
 :root {
 
   /* ── Color Palette ── */
-  --color-bg-base:        #0e0e0e;
-  --color-bg-surface:     #1a1a1a;
-  --color-bg-elevated:    #242424;
+  --color-bg-base:        #0f0c09;
+  --color-bg-surface:     #1c1712;
+  --color-bg-elevated:    #262018;
 
-  --color-accent:         #e8ff47;
-  --color-accent-muted:   #b8cc30;
+  --color-accent:         #f97316;
+  --color-accent-muted:   #c2560e;
 
-  --color-text-primary:   #f0f0f0;
-  --color-text-secondary: #9a9a9a;
-  --color-text-inverse:   #0e0e0e;
+  --color-text-primary:   #faf0e6;
+  --color-text-secondary: #a89070;
+  --color-text-inverse:   #0f0c09;
 
   --color-verified:       #4ade80;
-  --color-warning:        #fb923c;
+  --color-warning:        #fbbf24;
   --color-destructive:    #f87171;
 
-  --color-border:         #2e2e2e;
+  --color-border:         #2e2518;
   --color-border-focus:   var(--color-accent);
 
   /* ── Typography ── */
@@ -67,7 +67,7 @@
   --shadow-sm:     0 1px 3px rgba(0,0,0,0.4);
   --shadow-md:     0 4px 16px rgba(0,0,0,0.5);
   --shadow-lg:     0 8px 32px rgba(0,0,0,0.6);
-  --shadow-accent: 0 0 24px rgba(232,255,71,0.15);
+  --shadow-accent: 0 0 24px rgba(249,115,22,0.2);
 
   /* ── Transitions ── */
   --transition-fast:   150ms ease;

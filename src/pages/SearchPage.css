@@ -468,7 +468,7 @@
   border-radius: var(--radius-full);
 }
 
-.result-card__badge--verified { background: var(--color-verified); color: #0e0e0e; }
+.result-card__badge--verified { background: var(--color-verified); color: var(--color-text-inverse); }
 
 .result-card__badge--unclaimed {
   background: rgba(232,255,71,0.1);

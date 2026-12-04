@@ -72,7 +72,7 @@ function MockHomepage() {
                 {card.verified && (
                   <span style={{
                     position: 'absolute', top: '6px', right: '6px',
-                    background: 'var(--color-verified)', color: '#0e0e0e',
+                    background: 'var(--color-verified)', color: 'var(--color-text-inverse)',
                     fontSize: '8px', fontFamily: 'var(--font-mono)',
                     padding: '1px 6px', borderRadius: '999px',
                     textTransform: 'uppercase', letterSpacing: '0.06em',
@@ -169,7 +169,7 @@ function MockRanterProfile() {
             <span className="cs-mock-ranter-badge">RANTER</span>
             <span style={{
               fontSize: '9px', fontFamily: 'var(--font-mono)',
-              color: '#0e0e0e', background: 'var(--color-verified)',
+              color: 'var(--color-text-inverse)', background: 'var(--color-verified)',
               padding: '1px 6px', borderRadius: '999px',
               letterSpacing: '0.06em', textTransform: 'uppercase',
             }}>Verified</span>

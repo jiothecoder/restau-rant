@@ -18,8 +18,8 @@ export default function PreviewBanner() {
       right:          0,
       height:         BANNER_HEIGHT,
       zIndex:         200,
-      background:     '#1a1a1a',
-      borderBottom:   '1px solid #2e2e2e',
+      background:     'var(--color-bg-surface)',
+      borderBottom:   '1px solid var(--color-border)',
       display:        'flex',
       alignItems:     'center',
       justifyContent: 'center',
@@ -31,7 +31,7 @@ export default function PreviewBanner() {
     }}>
       <span style={{
         background:    'rgba(232,255,71,0.12)',
-        color:         '#e8ff47',
+        color:         'var(--color-accent)',
         fontWeight:    700,
         padding:       '2px 8px',
         borderRadius:  '4px',
