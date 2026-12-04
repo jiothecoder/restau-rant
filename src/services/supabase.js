@@ -20,13 +20,18 @@ if (!supabaseUrl || !supabaseKey) {
   )
 }
 
+// Detect native Capacitor environment
+const isNative = typeof window !== 'undefined' &&
+  (window.Capacitor?.isNativePlatform?.() || window.Capacitor?.platform !== 'web')
+
 export const supabase = (supabaseUrl && supabaseKey)
   ? createClient(supabaseUrl, supabaseKey, {
       auth: {
         persistSession:     true,
         autoRefreshToken:   true,
-        detectSessionInUrl: true,
-        flowType:           'implicit',
+        // On native, auth tokens come back via deep link, not URL hash
+        detectSessionInUrl: !isNative,
+        flowType:           'pkce',
       },
       global: {
         headers: {
