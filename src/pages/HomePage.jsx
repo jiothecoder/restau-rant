@@ -14,17 +14,22 @@ const SORT_OPTIONS = [
 ]
 
 function normalizeRestaurant(r) {
-  const ratings     = (r.reviews || []).map(rv => rv.rating)
-  const totalReviews   = ratings.length
-  const averageRating  = totalReviews > 0
+  const reviews      = r.reviews || []
+  const ratings      = reviews.map(rv => rv.rating)
+  const totalReviews = ratings.length
+  const averageRating = totalReviews > 0
     ? ratings.reduce((sum, n) => sum + n, 0) / totalReviews
     : 0
+  // Pick the highest-rated review with a body for the card snippet
+  const topReview = reviews
+    .filter(rv => rv.body && rv.body.trim().length > 10)
+    .sort((a, b) => b.rating - a.rating)[0] || null
   return {
     ...r,
     priceRange:  r.price_range  ?? r.priceRange  ?? 0,
     coverImage:  r.cover_image  ?? r.coverImage  ?? null,
     tags:        r.tags         ?? [],
-    stats: { averageRating, totalReviews },
+    stats: { averageRating, totalReviews, topReview },
   }
 }
 
@@ -63,15 +68,33 @@ function PriceDisplay({ range }) {
 
 const PLACEHOLDER_IMAGE = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80'
 
+function ReviewerAvatar({ username, avatarUrl, size = 20 }) {
+  const initials = username ? username.slice(0, 2).toUpperCase() : '??'
+  if (avatarUrl) {
+    return <img src={avatarUrl} alt={username} className="rc-avatar rc-avatar--img" style={{ width: size, height: size }} />
+  }
+  return (
+    <span className="rc-avatar" style={{ width: size, height: size, fontSize: size * 0.4 }}>
+      {initials}
+    </span>
+  )
+}
+
 function RestaurantCard({ restaurant }) {
-  const { name, slug, cuisine, neighborhood, city, state,
-          coverImage, priceRange, tags, verified, claimed, stats } = restaurant
+  const { name, slug, cuisine, neighborhood, state,
+          coverImage, priceRange, verified, claimed, stats } = restaurant
 
   const hasReviews = stats.totalReviews > 0
+  const topReview  = stats.topReview || null
+  const snippet = topReview?.body
+    ? topReview.body.length > 110 ? topReview.body.slice(0, 110).trimEnd() + '\u2026' : topReview.body
+    : null
+  const reviewer = topReview?.profiles
 
   return (
     <Link to={`/restaurant/${slug}`} className="restaurant-card">
-      {/* Image */}
+
+      {/* Cover photo */}
       <div className="restaurant-card__image-wrapper">
         <img
           src={coverImage || PLACEHOLDER_IMAGE}
@@ -79,84 +102,71 @@ function RestaurantCard({ restaurant }) {
           className="restaurant-card__image"
           loading="lazy"
         />
-
-        {/* Price — top left */}
-        <div className="restaurant-card__price">
-          <PriceDisplay range={priceRange} />
-        </div>
-
-        {/* Badges — top right */}
-        <div className="restaurant-card__badges">
-          {verified && (
-            <span className="restaurant-card__badge restaurant-card__badge--verified">
-              Verified
-            </span>
-          )}
-          {claimed && !verified && (
-            <span className="restaurant-card__badge restaurant-card__badge--claimed">
-              Claimed
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Info panel */}
-      <div className="restaurant-card__body">
-        <div className="restaurant-card__top-row">
-          <h3 className="restaurant-card__name">{name}</h3>
-          <div className="restaurant-card__rating">
-            {hasReviews ? (
-              <>
-                <span className="restaurant-card__rating-score">
-                  {stats.averageRating.toFixed(1)}
-                </span>
-                <span className="restaurant-card__rating-count">
-                  {stats.totalReviews.toLocaleString()} {stats.totalReviews === 1 ? 'review' : 'reviews'}
-                </span>
-              </>
-            ) : (
-              <span className="restaurant-card__rating-count restaurant-card__rating-count--empty">
-                Be the first to rant
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="restaurant-card__meta">
-          <span className="restaurant-card__cuisine">{cuisine}</span>
-          <span className="restaurant-card__meta-dot" aria-hidden="true" />
-          <span className="restaurant-card__location">
-            {neighborhood}, {state}
-          </span>
-        </div>
-
-        {tags.length > 0 && (
-          <div className="restaurant-card__tags">
-            {tags.map(tag => (
-              <span key={tag} className="restaurant-card__tag">{tag}</span>
-            ))}
-          </div>
+        {verified && (
+          <span className="restaurant-card__badge restaurant-card__badge--verified">Verified</span>
         )}
       </div>
 
-      {/* Unclaimed nudge — only for restaurants that haven't claimed yet */}
-      {!claimed && (
-        <div className="restaurant-card__unclaimed">
-          <span className="restaurant-card__unclaimed-text">
-            Owner not verified
-          </span>
-          <button
-            className="restaurant-card__unclaimed-cta"
-            onClick={e => {
-              e.preventDefault()   // don't trigger the Link navigation
-              e.stopPropagation()
-              // TODO: open claim flow
-            }}
-          >
-            Claim listing →
-          </button>
+      {/* Body */}
+      <div className="restaurant-card__body">
+
+        {/* Name + rating */}
+        <div className="restaurant-card__top-row">
+          <h3 className="restaurant-card__name">{name}</h3>
+          {hasReviews && (
+            <div className="restaurant-card__rating">
+              <span className="restaurant-card__rating-score">{stats.averageRating.toFixed(1)}</span>
+              <span className="restaurant-card__rating-star" aria-hidden="true">★</span>
+            </div>
+          )}
         </div>
-      )}
+
+        {/* Cuisine · Neighborhood · Price */}
+        <div className="restaurant-card__meta">
+          <span className="restaurant-card__cuisine">{cuisine}</span>
+          <span className="restaurant-card__meta-dot" aria-hidden="true" />
+          <span className="restaurant-card__location">{neighborhood}, {state}</span>
+          {priceRange > 0 && (
+            <>
+              <span className="restaurant-card__meta-dot" aria-hidden="true" />
+              <span className="restaurant-card__price"><PriceDisplay range={priceRange} /></span>
+            </>
+          )}
+        </div>
+
+        {/* Review snippet */}
+        {snippet ? (
+          <p className="restaurant-card__snippet">\u201c{snippet}\u201d</p>
+        ) : !hasReviews ? (
+          <p className="restaurant-card__no-reviews">Be the first to rant \u2192</p>
+        ) : null}
+
+        {/* Reviewer */}
+        {reviewer && (
+          <div className="restaurant-card__reviewer">
+            <ReviewerAvatar username={reviewer.username} avatarUrl={reviewer.avatar_url} size={20} />
+            <span className="restaurant-card__reviewer-name">@{reviewer.username}</span>
+            {reviewer.verified && <span className="restaurant-card__reviewer-badge" title="Verified diner">✓</span>}
+            <span className="restaurant-card__rant-count">
+              {stats.totalReviews} {stats.totalReviews === 1 ? 'rant' : 'rants'}
+            </span>
+          </div>
+        )}
+
+        {/* Unclaimed nudge */}
+        {!claimed && (
+          <div className="restaurant-card__unclaimed">
+            <span className="restaurant-card__unclaimed-text">Owner not verified</span>
+            <button
+              className="restaurant-card__unclaimed-cta"
+              onClick={e => { e.preventDefault(); e.stopPropagation() }}
+            >
+              Claim listing \u2192
+            </button>
+          </div>
+        )}
+
+      </div>
     </Link>
   )
 }

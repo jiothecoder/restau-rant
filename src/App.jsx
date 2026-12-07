@@ -16,6 +16,7 @@ import DemoDashboardPage from './pages/DemoDashboardPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import ForFoodiesPage from './pages/ForFoodiesPage'
 import ForRestaurantsPage from './pages/ForRestaurantsPage'
+import BottomNav from './components/BottomNav'
 
 function App() {
   return (
@@ -51,6 +52,7 @@ function App() {
               </Routes>
             </main>
             <Footer />
+            <BottomNav />
           </>
         } />
       </Routes>

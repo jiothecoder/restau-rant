@@ -509,21 +509,30 @@
     gap: var(--space-5);
   }
 
+  /* Tighter hero headline on mobile */
+  .hero__headline {
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-5);
+  }
+
   /* Stack name → rating → tags vertically */
   .restaurant-card__top-row {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: baseline;
     gap: var(--space-2);
   }
 
   .restaurant-card__rating {
     flex-direction: row;
     align-items: baseline;
-    gap: var(--space-2);
+    gap: 2px;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .restaurant-card__rating-score {
-    font-size: var(--text-lg);
+    font-size: var(--text-base);
   }
 
   .restaurant-card__body {
@@ -547,4 +556,83 @@
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0; }
+}
+
+/* ── Social Warm card additions ───────────────────────────────────────────── */
+
+/* Rating star glyph */
+.restaurant-card__rating-star {
+  color: var(--color-accent);
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+/* Review snippet in quotes */
+.restaurant-card__snippet {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin: var(--space-1) 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* "Be the first to rant" nudge */
+.restaurant-card__no-reviews {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.02em;
+  margin: var(--space-1) 0;
+}
+
+/* Reviewer attribution row */
+.restaurant-card__reviewer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.restaurant-card__reviewer-name {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  font-weight: var(--font-weight-medium);
+}
+
+.restaurant-card__reviewer-badge {
+  font-size: 10px;
+  color: var(--color-accent);
+}
+
+.restaurant-card__rant-count {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  margin-left: auto;
+}
+
+/* Reviewer avatar */
+.rc-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-bold);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.rc-avatar--img {
+  object-fit: cover;
+  border-radius: 50%;
+  background: transparent;
 }

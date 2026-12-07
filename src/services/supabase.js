@@ -108,7 +108,7 @@ export async function updateProfile(userId, updates) {
 export async function getRestaurants({ city } = {}) {
   if (!supabaseUrl || !supabaseKey) return { data: null, error: null }
 
-  const params = new URLSearchParams({ select: '*,reviews(rating)' })
+  const params = new URLSearchParams({ select: '*,reviews(rating,body,created_at,profiles(username,avatar_url))' })
   if (city) params.set('city', `ilike.*${city}*`)
 
   const res = await fetch(`${supabaseUrl}/rest/v1/restaurants?${params}`, {
@@ -125,7 +125,7 @@ export async function getRestaurants({ city } = {}) {
   // If city filter returned nothing, fall back to all restaurants
   if (city && data.length === 0) {
     const fallback = await fetch(
-      `${supabaseUrl}/rest/v1/restaurants?select=*,reviews(rating)`,
+      `${supabaseUrl}/rest/v1/restaurants?select=*,reviews(rating,body,created_at,profiles(username,avatar_url))`,
       { headers: { 'apikey': supabaseKey, 'Authorization': `Bearer ${supabaseKey}`, 'Accept': 'application/json' } }
     )
     if (fallback.ok) return { data: await fallback.json(), error: null }
