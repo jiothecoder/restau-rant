@@ -42,7 +42,7 @@ function MockHomepage() {
             marginTop: 'var(--space-2)',
             letterSpacing: '0.04em',
           }}>
-            📍 Minneapolis · 5 restaurants nearby
+            Minneapolis · 5 restaurants nearby
           </div>
         </div>
 
@@ -440,12 +440,12 @@ export default function ForFoodiesPage() {
         </div>
         <div className="cs-feature-grid">
           {[
-            { icon: '📍', title: 'Location-aware discovery', body: 'Open the app and instantly see what\'s around you. Sorted by rating, price, cuisine — your call.' },
-            { icon: '🔍', title: 'Powerful search', body: 'Search by restaurant name, cuisine type, neighborhood, or vibe. Filter by price and city to narrow it down.' },
-            { icon: '📸', title: 'Real photos from real visits', body: 'Photos attached to rants — not stock shots from the restaurant\'s PR team. See what the food actually looks like.' },
-            { icon: '🏷️', title: 'No ads, ever', body: 'Restau-RANT doesn\'t sell ad space. No restaurant can pay to appear higher in results or suppress bad reviews.' },
+            { icon: 'pin', title: 'Location-aware discovery', body: 'Open the app and instantly see what\'s around you. Sorted by rating, price, cuisine — your call.' },
+            { icon: 'search', title: 'Powerful search', body: 'Search by restaurant name, cuisine type, neighborhood, or vibe. Filter by price and city to narrow it down.' },
+            { icon: 'camera', title: 'Real photos from real visits', body: 'Photos attached to rants — not stock shots from the restaurant\'s PR team. See what the food actually looks like.' },
+            { icon: 'chart', title: 'No ads, ever', body: 'Restau-RANT doesn\'t sell ad space. No restaurant can pay to appear higher in results or suppress bad reviews.' },
             { icon: '⭐', title: 'Sub-rating breakdowns', body: 'Every review breaks down food, service, ambiance, and value separately. Know exactly what you\'re walking into.' },
-            { icon: '🗂️', title: 'Your full rant history', body: 'Every restaurant you\'ve reviewed, searchable and shareable. Your taste in one place.' },
+            { icon: 'edit', title: 'Your full rant history', body: 'Every restaurant you\'ve reviewed, searchable and shareable. Your taste in one place.' },
           ].map(f => (
             <div key={f.title} className="cs-feature-card">
               <div className="cs-feature-card__icon">{f.icon}</div>

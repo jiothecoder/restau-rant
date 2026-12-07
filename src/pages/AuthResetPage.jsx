@@ -1,3 +1,4 @@
+import { IconWarning, IconCheck } from '../components/ui/Icons'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase, isSupabaseReady } from '../services/supabase'
@@ -74,7 +75,7 @@ async function handleSubmit(e) {
         {tokenError ? (
           <div style={{ textAlign: 'center', padding: 'var(--space-8) 0',
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)' }}>
-            <div style={{ fontSize: '2rem' }}>⚠️</div>
+            <div style={{ width:48, height:48, borderRadius:'50%', background:'rgba(248,113,113,0.08)', border:'1px solid rgba(248,113,113,0.2)', color:'var(--color-destructive)', display:'flex', alignItems:'center', justifyContent:'center' }}><IconWarning size={22} /></div>
             <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900,
               fontSize: 'var(--text-xl)', color: 'var(--color-text-primary)' }}>
               Link expired or already used.
@@ -173,7 +174,7 @@ async function handleSubmit(e) {
         ) : (
           <div style={{ textAlign: 'center', padding: 'var(--space-8) 0',
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)' }}>
-            <div style={{ fontSize: '2.5rem' }}>✓</div>
+            <div style={{ width:64, height:64, borderRadius:'50%', background:'rgba(249,115,22,0.08)', border:'1px solid rgba(249,115,22,0.2)', color:'var(--color-accent)', display:'flex', alignItems:'center', justifyContent:'center' }}><IconCheck size={28} /></div>
             <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900,
               fontSize: 'var(--text-xl)', color: 'var(--color-text-primary)' }}>
               Password updated.

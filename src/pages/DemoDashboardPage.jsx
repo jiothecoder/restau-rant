@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { IconChartBar, IconMessageSquare, IconEdit, IconTrendingUp, IconMicroscope, IconLock, IconStore, IconMapPin, IconCheck } from '../components/ui/Icons'
 import './DashboardPage.css'
 
 // ─── Demo data ────────────────────────────────────────────────────────────────
@@ -100,11 +101,11 @@ function Stars({ rating, size = 12 }) {
 // ─── Nav ──────────────────────────────────────────────────────────────────────
 
 const NAV_ITEMS = [
-  { key: 'overview',  label: 'Overview',    icon: '📊', pro: false },
-  { key: 'reviews',   label: 'Reviews',     icon: '💬', pro: false },
-  { key: 'listing',   label: 'Listing Info', icon: '✏️', pro: false },
-  { key: 'analytics', label: 'Analytics',   icon: '📈', pro: true  },
-  { key: 'insights',  label: 'Insights',    icon: '🔬', pro: true  },
+  { key: 'overview',  label: 'Overview',    icon: 'chart', pro: false },
+  { key: 'reviews',   label: 'Reviews',     icon: 'message', pro: false },
+  { key: 'listing',   label: 'Listing Info', icon: 'edit', pro: false },
+  { key: 'analytics', label: 'Analytics',   icon: 'trending', pro: true  },
+  { key: 'insights',  label: 'Insights',    icon: 'micro', pro: true  },
 ]
 
 // ─── Review Card ──────────────────────────────────────────────────────────────
@@ -195,7 +196,7 @@ function LockedPanel({ title, body, fakeContent }) {
     <div className="dashboard-locked-panel">
       <div className="dashboard-locked-panel__blur-content">{fakeContent}</div>
       <div className="dashboard-locked-panel__overlay">
-        <div className="dashboard-locked-panel__icon">🔒</div>
+        <div className="dashboard-locked-panel__icon" style={{display:"flex",justifyContent:"center",color:"var(--color-text-secondary)"}}><IconLock size={24}/></div>
         <div className="dashboard-locked-panel__title">{title}</div>
         <div className="dashboard-locked-panel__body">{body}</div>
         <button className="dashboard-locked-panel__btn">Upgrade to Pro</button>
@@ -269,7 +270,7 @@ export default function DemoDashboardPage() {
             <div className="dashboard-header__eyebrow">Dashboard · Overview</div>
             <div className="dashboard-header__title">
               {RESTAURANT.name}
-              <span className="dashboard-header__verified-badge">✓ Verified</span>
+              <span className="dashboard-header__verified-badge"><IconCheck size={11} />&nbsp;Verified</span>
             </div>
           </div>
           <div className="dashboard-header__date-range">Last 30 days</div>
@@ -298,7 +299,7 @@ export default function DemoDashboardPage() {
                 <div className="dashboard-stat-card__label">Helpful Votes</div>
                 <div className="dashboard-stat-card__value" style={{ filter: 'blur(6px)' }}>9,999</div>
                 <div className="dashboard-stat-card__lock">
-                  <span className="dashboard-stat-card__lock-icon">🔒</span>
+                  <span className="dashboard-stat-card__lock-icon" style={{display:"inline-flex",verticalAlign:"middle"}}><IconLock size={12}/></span>
                   <span className="dashboard-stat-card__lock-label">Pro feature</span>
                 </div>
               </div>

@@ -6,6 +6,7 @@ import { useSEO } from '../hooks/useSEO'
 import WriteRantModal from '../components/ui/WriteRantModal'
 import AuthModal from '../components/ui/AuthModal'
 import './RestaurantPage.css'
+import { IconX, IconUtensils } from '../components/ui/Icons'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -113,7 +114,7 @@ function Lightbox({ src, onClose }) {
     <div className="lightbox" onClick={onClose} role="dialog" aria-modal="true">
       <img src={src} alt="Expanded photo" className="lightbox__image"
         onClick={e => e.stopPropagation()} />
-      <button className="lightbox__close" onClick={onClose} aria-label="Close">✕</button>
+      <button className="lightbox__close" onClick={onClose} aria-label="Close"><IconX size={16} /></button>
     </div>
   )
 }
@@ -442,7 +443,7 @@ function KitchenTab({ restaurant, onPhotoClick }) {
     return (
       <div className="restaurant-page">
         <div className="kitchen-claim">
-          <div className="kitchen-claim__icon">🍳</div>
+          <div className="kitchen-claim__icon"><IconUtensils size={28} /></div>
           <h2 className="kitchen-claim__title">{restaurant.name} hasn't claimed this listing yet.</h2>
           <p className="kitchen-claim__body">
             This page is where restaurant owners share their story and photos.

@@ -3,6 +3,41 @@ import { createReview, uploadReviewPhoto, isSupabaseReady } from '../../services
 import { useAuth } from '../../context/AuthContext'
 import './WriteRantModal.css'
 
+// ─── SVG Icons ────────────────────────────────────────────────────────────────
+
+function IconX({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden="true">
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  )
+}
+
+function IconCamera({ size = 32 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden="true">
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+      <circle cx="12" cy="13" r="3" />
+    </svg>
+  )
+}
+
+function IconFlame({ size = 40 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden="true">
+      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3z" />
+    </svg>
+  )
+}
+
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const STEPS = [
@@ -225,7 +260,7 @@ function StepPhotos({ form, setForm }) {
           aria-label="Upload photos"
           onKeyDown={e => e.key === 'Enter' && inputRef.current?.click()}
         >
-          <div className="photo-upload-zone__icon">📷</div>
+          <div className="photo-upload-zone__icon"><IconCamera size={28} /></div>
           <p className="photo-upload-zone__label">
             <strong>Click to upload</strong> or drag and drop
           </p>
@@ -258,7 +293,7 @@ function StepPhotos({ form, setForm }) {
                 aria-label="Remove photo"
                 type="button"
               >
-                ✕
+                <IconX size={10} />
               </button>
             </div>
           ))}
@@ -469,7 +504,7 @@ export default function WriteRantModal({ restaurant, onClose, onSuccess }) {
             onClick={onClose}
             aria-label="Close"
           >
-            ✕
+            <IconX size={14} />
           </button>
         </div>
 
@@ -549,7 +584,7 @@ export default function WriteRantModal({ restaurant, onClose, onSuccess }) {
           {/* Success */}
           {submitted && (
             <div className="rant-modal__success">
-              <div className="rant-modal__success-icon">🔥</div>
+              <div className="rant-modal__success-icon"><IconFlame size={36} /></div>
               <div className="rant-modal__success-title">Rant dropped.</div>
               <div className="rant-modal__success-sub">
                 Your review of <strong>{restaurant.name}</strong> is live.

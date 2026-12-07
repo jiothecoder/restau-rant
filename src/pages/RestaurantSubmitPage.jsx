@@ -5,6 +5,7 @@ import { useSEO } from '../hooks/useSEO'
 import { supabase, isSupabaseReady } from '../services/supabase'
 import AuthModal from '../components/ui/AuthModal'
 import './RestaurantSubmitPage.css'
+import { IconSparkles, IconChartBar, IconUtensils, IconShieldLock } from '../components/ui/Icons'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -297,7 +298,7 @@ function StepDescription({ form, setForm }) {
 function SubmitSuccess({ restaurantName, navigate }) {
   return (
     <div className="submit-success">
-      <div className="submit-success__icon">🎉</div>
+      <div className="submit-success__icon" style={{width:64,height:64,borderRadius:"50%",background:"rgba(249,115,22,0.08)",border:"1px solid rgba(249,115,22,0.2)",color:"var(--color-accent)",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto"}}><IconSparkles size={28}/></div>
       <div className="submit-success__title">
         <span>{restaurantName}</span> is live.
       </div>
@@ -312,7 +313,7 @@ function SubmitSuccess({ restaurantName, navigate }) {
           className="submit-success__cta submit-success__cta--primary"
           onClick={() => navigate('/dashboard')}
         >
-          <span className="submit-success__cta-icon">📊</span>
+          <span className="submit-success__cta-icon" style={{display:"flex",color:"var(--color-accent)"}}><IconChartBar size={18}/></span>
           <span className="submit-success__cta-label">View your dashboard</span>
           <span className="submit-success__cta-sub">Stats, review responses, listing control</span>
         </button>
@@ -321,7 +322,7 @@ function SubmitSuccess({ restaurantName, navigate }) {
           onClick={() => navigate('/app')}
           style={{ border: '1px solid var(--color-border)' }}
         >
-          <span className="submit-success__cta-icon">🍽️</span>
+          <span className="submit-success__cta-icon" style={{display:"flex",color:"var(--color-accent)"}}><IconUtensils size={18}/></span>
           <span className="submit-success__cta-label">Browse the app</span>
           <span className="submit-success__cta-sub">See how your listing looks to diners</span>
         </button>
@@ -439,7 +440,7 @@ export default function RestaurantSubmitPage() {
       <div className="submit-page">
         <button className="submit-page__back" onClick={() => navigate(-1)}>← Back</button>
         <div className="submit-auth-gate">
-          <div className="submit-auth-gate__icon">🔐</div>
+          <div className="submit-auth-gate__icon" style={{display:"flex",color:"var(--color-text-secondary)",justifyContent:"center"}}><IconShieldLock size={28}/></div>
           <div className="submit-auth-gate__title">Sign in to submit a restaurant.</div>
           <div className="submit-auth-gate__body">
             You need a Restau-RANT restaurant account to add and manage a listing.

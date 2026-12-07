@@ -2,6 +2,68 @@ import { useState, useEffect } from 'react'
 import { signIn, signUp, resetPassword, isSupabaseReady } from '../../services/supabase'
 import './AuthModal.css'
 
+// ─── SVG Icons ────────────────────────────────────────────────────────────────
+
+function IconX({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden="true">
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  )
+}
+
+function IconUtensils({ size = 20 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden="true">
+      <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+      <path d="M7 2v20" />
+      <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3z" />
+      <path d="M21 15v7" />
+    </svg>
+  )
+}
+
+function IconStore({ size = 20 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden="true">
+      <path d="M3 7h18" />
+      <path d="M5 7 7 3h10l2 4" />
+      <rect x="3" y="7" width="18" height="14" rx="1" />
+      <path d="M12 7v14" />
+      <path d="M3 14h18" />
+    </svg>
+  )
+}
+
+function IconMail({ size = 40 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden="true">
+      <rect width="20" height="16" x="2" y="4" rx="2" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
+  )
+}
+
+function IconCheck({ size = 40 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden="true">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+      <polyline points="22 4 12 14.01 9 11.01" />
+    </svg>
+  )
+}
+
 // ─── Modes: 'signin' | 'signup' | 'reset' ────────────────────────────────────
 
 export default function AuthModal({ onClose, initialMode = 'signin' }) {
@@ -15,7 +77,6 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
   const [success,      setSuccess]      = useState(false)
   const [successMsg,   setSuccessMsg]   = useState('')
 
-  // Close on Escape
   useEffect(() => {
     const handler = e => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', handler)
@@ -27,87 +88,51 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
   }, [onClose])
 
   function clearForm() {
-    setError('')
-    setEmail('')
-    setPassword('')
-    setUsername('')
-    setSuccess(false)
+    setError(''); setEmail(''); setPassword(''); setUsername(''); setSuccess(false)
   }
 
-  function switchMode(m) {
-    clearForm()
-    setMode(m)
-  }
+  function switchMode(m) { clearForm(); setMode(m) }
 
-  // ── Sign in ──────────────────────────────────────────────────────────────
   async function handleSignIn(e) {
     e.preventDefault()
-    if (!isSupabaseReady()) {
-      setError('Supabase is not configured yet. Add your credentials to .env.local to enable auth.')
-      return
-    }
-    setError('')
-    setLoading(true)
+    if (!isSupabaseReady()) { setError('Supabase is not configured yet. Add your credentials to .env.local to enable auth.'); return }
+    setError(''); setLoading(true)
     const { error } = await signIn({ email, password })
     setLoading(false)
-    if (error) {
-      setError(friendlyError(error.message))
-    } else {
-      onClose()
-    }
+    if (error) setError(friendlyError(error.message)); else onClose()
   }
 
-  // ── Sign up ──────────────────────────────────────────────────────────────
   async function handleSignUp(e) {
     e.preventDefault()
-    if (!isSupabaseReady()) {
-      setError('Supabase is not configured yet. Add your credentials to .env.local to enable auth.')
-      return
-    }
+    if (!isSupabaseReady()) { setError('Supabase is not configured yet. Add your credentials to .env.local to enable auth.'); return }
     if (!username.trim()) { setError('Username is required.'); return }
     if (username.length < 3) { setError('Username must be at least 3 characters.'); return }
     if (password.length < 8) { setError('Password must be at least 8 characters.'); return }
-    setError('')
-    setLoading(true)
+    setError(''); setLoading(true)
     const { error } = await signUp({ email, password, username: username.trim(), accountType })
     setLoading(false)
-    if (error) {
-      setError(friendlyError(error.message))
-    } else {
-      setSuccess(true)
-      setSuccessMsg(`Check ${email} for a confirmation link, then come back and sign in.`)
-    }
+    if (error) setError(friendlyError(error.message))
+    else { setSuccess(true); setSuccessMsg(`Check ${email} for a confirmation link, then come back and sign in.`) }
   }
 
-  // ── Password reset ───────────────────────────────────────────────────────
   async function handleReset(e) {
     e.preventDefault()
-    if (!isSupabaseReady()) {
-      setError('Supabase is not configured yet.')
-      return
-    }
-    setError('')
-    setLoading(true)
+    if (!isSupabaseReady()) { setError('Supabase is not configured yet.'); return }
+    setError(''); setLoading(true)
     const { error } = await resetPassword(email)
     setLoading(false)
-    if (error) {
-      setError(friendlyError(error.message))
-    } else {
-      setSuccess(true)
-      setSuccessMsg(`Password reset link sent to ${email}.`)
-    }
+    if (error) setError(friendlyError(error.message))
+    else { setSuccess(true); setSuccessMsg(`Password reset link sent to ${email}.`) }
   }
 
-  // ── Error messaging ───────────────────────────────────────────────────────
   function friendlyError(msg) {
-    if (msg.includes('Invalid login'))    return 'Email or password is incorrect.'
-    if (msg.includes('Email not confirmed')) return 'Please confirm your email before signing in.'
-    if (msg.includes('already registered')) return 'An account with this email already exists.'
-    if (msg.includes('Password should be')) return 'Password must be at least 8 characters.'
+    if (msg.includes('Invalid login'))       return 'Email or password is incorrect.'
+    if (msg.includes('Email not confirmed'))  return 'Please confirm your email before signing in.'
+    if (msg.includes('already registered'))  return 'An account with this email already exists.'
+    if (msg.includes('Password should be'))  return 'Password must be at least 8 characters.'
     return msg
   }
 
-  // ── Render success state ──────────────────────────────────────────────────
   if (success) {
     return (
       <div className="auth-overlay" onClick={onClose}>
@@ -116,11 +141,15 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
             <span className="auth-modal__wordmark">
               Restau<span className="auth-modal__wordmark-dash">-</span>RANT
             </span>
-            <button className="auth-modal__close" onClick={onClose} aria-label="Close">✕</button>
+            <button className="auth-modal__close" onClick={onClose} aria-label="Close">
+              <IconX size={14} />
+            </button>
           </div>
           <div className="auth-modal__body">
             <div className="auth-success">
-              <div className="auth-success__icon">✉️</div>
+              <div className="auth-success__icon">
+                {mode === 'reset' ? <IconMail size={36} /> : <IconCheck size={36} />}
+              </div>
               <div className="auth-success__title">
                 {mode === 'reset' ? 'Check your inbox' : 'Almost there!'}
               </div>
@@ -139,15 +168,15 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
     <div className="auth-overlay" onClick={onClose}>
       <div className="auth-modal" onClick={e => e.stopPropagation()}>
 
-        {/* Header */}
         <div className="auth-modal__header">
           <span className="auth-modal__wordmark">
             Restau<span className="auth-modal__wordmark-dash">-</span>RANT
           </span>
-          <button className="auth-modal__close" onClick={onClose} aria-label="Close">✕</button>
+          <button className="auth-modal__close" onClick={onClose} aria-label="Close">
+            <IconX size={14} />
+          </button>
         </div>
 
-        {/* Tabs — only for signin/signup */}
         {mode !== 'reset' && (
           <div className="auth-modal__tabs">
             <button
@@ -165,10 +194,8 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
           </div>
         )}
 
-        {/* Body */}
         <div className="auth-modal__body">
 
-          {/* ── Sign in ── */}
           {mode === 'signin' && (
             <>
               <div>
@@ -179,39 +206,21 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
               <form onSubmit={handleSignIn} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
                 <div className="auth-field">
                   <label className="auth-field__label">Email</label>
-                  <input
-                    type="email"
-                    className="auth-field__input"
-                    placeholder="you@email.com"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    required
-                    autoFocus
-                  />
+                  <input type="email" className="auth-field__input" placeholder="you@email.com"
+                    value={email} onChange={e => setEmail(e.target.value)} required autoFocus />
                 </div>
                 <div className="auth-field">
                   <label className="auth-field__label">Password</label>
-                  <input
-                    type="password"
-                    className="auth-field__input"
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    required
-                  />
+                  <input type="password" className="auth-field__input" placeholder="••••••••"
+                    value={password} onChange={e => setPassword(e.target.value)} required />
                 </div>
-                <button
-                  type="submit"
-                  className="auth-submit"
-                  disabled={loading || !email || !password}
-                >
+                <button type="submit" className="auth-submit" disabled={loading || !email || !password}>
                   {loading ? 'Signing in…' : 'Sign in'}
                 </button>
               </form>
             </>
           )}
 
-          {/* ── Sign up ── */}
           {mode === 'signup' && (
             <>
               <div>
@@ -220,105 +229,64 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
               </div>
               {error && <div className="auth-error">{error}</div>}
               <form onSubmit={handleSignUp} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-                {/* Account type */}
                 <div className="auth-field">
                   <label className="auth-field__label">I am a</label>
                   <div className="auth-account-type">
-                    <button
-                      type="button"
+                    <button type="button"
                       className={`auth-account-type__btn${accountType === 'consumer' ? ' auth-account-type__btn--active' : ''}`}
                       onClick={() => setAccountType('consumer')}
                     >
-                      <span className="auth-account-type__icon">🍽️</span>
+                      <span className="auth-account-type__icon"><IconUtensils size={18} /></span>
                       <span className="auth-account-type__label">Foodie</span>
                       <span className="auth-account-type__sub">Write reviews, earn RANTER status</span>
                     </button>
-                    <button
-                      type="button"
+                    <button type="button"
                       className={`auth-account-type__btn${accountType === 'business' ? ' auth-account-type__btn--active' : ''}`}
                       onClick={() => setAccountType('business')}
                     >
-                      <span className="auth-account-type__icon">🏪</span>
+                      <span className="auth-account-type__icon"><IconStore size={18} /></span>
                       <span className="auth-account-type__label">Restaurant</span>
                       <span className="auth-account-type__sub">Claim listing, access dashboard</span>
                     </button>
                   </div>
                 </div>
-
                 <div className="auth-field">
                   <label className="auth-field__label">Username</label>
-                  <input
-                    type="text"
-                    className="auth-field__input"
-                    placeholder="yourcoolname"
-                    value={username}
-                    onChange={e => setUsername(e.target.value.replace(/\s/g, ''))}
-                    required
-                    autoFocus
-                  />
+                  <input type="text" className="auth-field__input" placeholder="yourcoolname"
+                    value={username} onChange={e => setUsername(e.target.value.replace(/\s/g, ''))}
+                    required autoFocus />
                 </div>
                 <div className="auth-field">
                   <label className="auth-field__label">Email</label>
-                  <input
-                    type="email"
-                    className="auth-field__input"
-                    placeholder="you@email.com"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    required
-                  />
+                  <input type="email" className="auth-field__input" placeholder="you@email.com"
+                    value={email} onChange={e => setEmail(e.target.value)} required />
                 </div>
                 <div className="auth-field">
                   <label className="auth-field__label">Password</label>
-                  <input
-                    type="password"
-                    className="auth-field__input"
-                    placeholder="8+ characters"
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    required
-                    minLength={8}
-                  />
+                  <input type="password" className="auth-field__input" placeholder="8+ characters"
+                    value={password} onChange={e => setPassword(e.target.value)} required minLength={8} />
                 </div>
-                <button
-                  type="submit"
-                  className="auth-submit"
-                  disabled={loading || !email || !password || !username}
-                >
+                <button type="submit" className="auth-submit" disabled={loading || !email || !password || !username}>
                   {loading ? 'Creating account…' : 'Create account'}
                 </button>
               </form>
             </>
           )}
 
-          {/* ── Password reset ── */}
           {mode === 'reset' && (
             <>
               <div>
                 <div className="auth-modal__title">Reset password.</div>
-                <div className="auth-modal__subtitle">
-                  Enter your email and we'll send a reset link.
-                </div>
+                <div className="auth-modal__subtitle">Enter your email and we'll send a reset link.</div>
               </div>
               {error && <div className="auth-error">{error}</div>}
               <form onSubmit={handleReset} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
                 <div className="auth-field">
                   <label className="auth-field__label">Email</label>
-                  <input
-                    type="email"
-                    className="auth-field__input"
-                    placeholder="you@email.com"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    required
-                    autoFocus
-                  />
+                  <input type="email" className="auth-field__input" placeholder="you@email.com"
+                    value={email} onChange={e => setEmail(e.target.value)} required autoFocus />
                 </div>
-                <button
-                  type="submit"
-                  className="auth-submit"
-                  disabled={loading || !email}
-                >
+                <button type="submit" className="auth-submit" disabled={loading || !email}>
                   {loading ? 'Sending…' : 'Send reset link'}
                 </button>
               </form>
@@ -326,7 +294,6 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
           )}
         </div>
 
-        {/* Footer */}
         <div className="auth-modal__footer">
           <div className="auth-modal__divider" />
           {mode === 'signin' && (
@@ -344,8 +311,7 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
               By signing up you agree to our{' '}
               <a href="/legal/restau-rant-terms-of-use.pdf" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>
                 Terms of Use
-              </a>{' '}
-              and{' '}
+              </a>{'  '}and{'  '}
               <a href="/legal/restau-rant-privacy-policy.pdf" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>
                 Privacy Policy
               </a>.

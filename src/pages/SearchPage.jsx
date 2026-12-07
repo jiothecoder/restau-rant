@@ -3,6 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom'
 import { getRestaurants } from '../services/supabase'
 import { useSEO } from '../hooks/useSEO'
 import './SearchPage.css'
+import { IconSearch } from '../components/ui/Icons'
 
 // ─── Normalize Supabase row → component shape ─────────────────────────────────
 
@@ -319,7 +320,7 @@ export default function SearchPage() {
 
       {!hasQuery && (
         <div className="search-prompt">
-          <div className="search-prompt__icon">🔍</div>
+          <div className="search-prompt__icon"><IconSearch size={32} /></div>
           <h2 className="search-prompt__title">What are you looking for?</h2>
           <p className="search-prompt__sub">Search by restaurant name, cuisine, or neighborhood.</p>
         </div>

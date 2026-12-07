@@ -5,6 +5,7 @@ import { useSEO } from '../hooks/useSEO'
 import { supabase, isSupabaseReady, callEdgeFunction } from '../services/supabase'
 import AuthModal from '../components/ui/AuthModal'
 import './ClaimPage.css'
+import { IconChartBar, IconMessageSquare, IconCamera, IconEdit, IconMail, IconSparkles, IconChartBar as IconAnalytics, IconLock } from '../components/ui/Icons'
 
 const STEPS = [
   { key: 'confirm', label: 'Confirm'  },
@@ -13,10 +14,10 @@ const STEPS = [
 ]
 
 const VALUE_PROPS = [
-  { icon: '📊', label: 'Free analytics dashboard',    sub: 'See who\'s viewing your listing, review trends, and rating breakdowns.' },
-  { icon: '💬', label: 'Respond to RANTs',            sub: 'Engage directly with reviewers and show you care.' },
-  { icon: '📸', label: 'Add your own content',        sub: 'Post photos and your restaurant\'s story in the From the Kitchen tab.' },
-  { icon: '✏️', label: 'Control your listing info',   sub: 'Keep your hours, contact details, and description accurate.' },
+  { icon: 'chart', label: 'Free analytics dashboard',    sub: 'See who\'s viewing your listing, review trends, and rating breakdowns.' },
+  { icon: 'message', label: 'Respond to RANTs',            sub: 'Engage directly with reviewers and show you care.' },
+  { icon: 'camera', label: 'Add your own content',        sub: 'Post photos and your restaurant\'s story in the From the Kitchen tab.' },
+  { icon: 'edit', label: 'Control your listing info',   sub: 'Keep your hours, contact details, and description accurate.' },
 ]
 
 function CheckIcon() {
@@ -159,7 +160,7 @@ function StepVerify({ restaurant }) {
 
       {sent && (
         <div className="claim-email-sent">
-          <span className="claim-email-sent__icon">📬</span>
+          <span className="claim-email-sent__icon" style={{display:"flex",alignItems:"center",color:"var(--color-accent)"}}><IconMail size={28} /></span>
           <p className="claim-email-sent__text">
             Confirmation link sent to <strong>{email}</strong>. Open it while signed in to this
             account to finish claiming {restaurant.name}. The link expires in 24 hours.
@@ -187,7 +188,7 @@ export function ClaimSuccess({ restaurant }) {
 
   return (
     <div className="claim-success">
-      <div className="claim-success__icon">🎉</div>
+      <div className="claim-success__icon" style={{width:64,height:64,borderRadius:"50%",background:"rgba(249,115,22,0.08)",border:"1px solid rgba(249,115,22,0.2)",color:"var(--color-accent)",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto"}}><IconSparkles size={28}/></div>
       <h2 className="claim-success__title">
         <span>{restaurant.name}</span> is yours.
       </h2>
@@ -200,7 +201,7 @@ export function ClaimSuccess({ restaurant }) {
       </div>
       <div className="claim-success__next">
         <button className="claim-next-card claim-next-card--primary" onClick={() => navigate('/dashboard')}>
-          <span className="claim-next-card__icon">📊</span>
+          <span className="claim-next-card__icon" style={{display:"flex",color:"var(--color-accent)"}}><IconChartBar size={18}/></span>
           <span className="claim-next-card__label">View your dashboard</span>
           <span className="claim-next-card__sub">See your stats, respond to reviews, and manage your listing — free.</span>
         </button>
@@ -221,7 +222,7 @@ function ClaimLocked({ restaurant }) {
   const navigate = useNavigate()
   return (
     <div className="claim-locked">
-      <div className="claim-locked__icon">🔒</div>
+      <div className="claim-locked__icon" style={{display:"flex",color:"var(--color-text-secondary)"}}><IconLock size={22}/></div>
       <h2 className="claim-locked__title">This listing is already claimed.</h2>
       <p className="claim-locked__body">
         <strong>{restaurant.name}</strong> has already been claimed by an authorized
@@ -334,7 +335,7 @@ export default function ClaimPage() {
         <div className="claim-page__main">
           {restaurant && <RestaurantCard restaurant={restaurant} />}
           <div className="claim-panel">
-            <div className="claim-panel__icon" style={{ fontSize: '2rem', marginBottom: 'var(--space-4)' }}>🔐</div>
+            <div className="claim-panel__icon" style={{ display:"flex", color:"var(--color-text-secondary)", marginBottom: 'var(--space-4)' }}><IconLock size={28}/></div>
             <h2 className="claim-panel__title">Sign in to claim this listing.</h2>
             <p className="claim-panel__body">
               You need a Restau-RANT restaurant account to claim and manage a listing.

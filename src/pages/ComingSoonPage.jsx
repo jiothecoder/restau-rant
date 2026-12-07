@@ -210,12 +210,12 @@ export default function ComingSoonPage() {
           {/* Audience CTAs */}
           <div className="cs-split cs-animate cs-animate--delay-3">
             <Link to="/for-foodies" className="cs-split-btn cs-split-btn--foodie">
-              <span className="cs-split-btn__icon">🍽️</span>
+              <span className="cs-split-btn__icon" style={{display:"inline-flex"}}><IconUtensils size={18}/></span>
               <span className="cs-split-btn__label">I'm a foodie</span>
               <span className="cs-split-btn__sub">Find your next great meal</span>
             </Link>
             <Link to="/for-restaurants" className="cs-split-btn cs-split-btn--restaurant">
-              <span className="cs-split-btn__icon">🏪</span>
+              <span className="cs-split-btn__icon" style={{display:"inline-flex"}}><IconStore size={18}/></span>
               <span className="cs-split-btn__label">I own a restaurant</span>
               <span className="cs-split-btn__sub">Take control of your presence</span>
             </Link>

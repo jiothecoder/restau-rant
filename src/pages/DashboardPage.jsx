@@ -11,6 +11,7 @@ import {
   isSupabaseReady,
   supabase,
 } from '../services/supabase'
+import { IconChartBar, IconMessageSquare, IconEdit, IconTrendingUp, IconMicroscope, IconLock, IconStore, IconMapPin, IconCheck } from '../components/ui/Icons'
 import './DashboardPage.css'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -82,11 +83,11 @@ function hourLabel(h) {
 // ─── Nav items ────────────────────────────────────────────────────────────────
 
 const NAV_ITEMS = [
-  { key: 'overview',   label: 'Overview',      icon: '📊', pro: false },
-  { key: 'reviews',    label: 'Reviews',        icon: '💬', pro: false },
-  { key: 'listing',    label: 'Listing Info',   icon: '✏️', pro: false },
-  { key: 'analytics',  label: 'Analytics',      icon: '📈', pro: true  },
-  { key: 'insights',   label: 'Insights',       icon: '🔬', pro: true  },
+  { key: 'overview',   label: 'Overview',      icon: 'chart', pro: false },
+  { key: 'reviews',    label: 'Reviews',        icon: 'message', pro: false },
+  { key: 'listing',    label: 'Listing Info',   icon: 'edit', pro: false },
+  { key: 'analytics',  label: 'Analytics',      icon: 'trending', pro: true  },
+  { key: 'insights',   label: 'Insights',       icon: 'micro', pro: true  },
 ]
 
 // ─── Review Card ──────────────────────────────────────────────────────────────
@@ -208,7 +209,7 @@ function LockedPanel({ title, body, fakeContent, onUpgrade, upgrading }) {
         {fakeContent}
       </div>
       <div className="dashboard-locked-panel__overlay">
-        <div className="dashboard-locked-panel__icon">🔒</div>
+        <div className="dashboard-locked-panel__icon" style={{display:"flex",justifyContent:"center",color:"var(--color-text-secondary)"}}><IconLock size={24}/></div>
         <div className="dashboard-locked-panel__title">{title}</div>
         <div className="dashboard-locked-panel__body">{body}</div>
         <button
@@ -545,7 +546,7 @@ export default function DashboardPage() {
       <div className="dashboard">
         <div className="dashboard-main" style={{ gridColumn: '1/-1' }}>
           <div className="dashboard-empty">
-            <div className="dashboard-empty__icon">🏪</div>
+            <div className="dashboard-empty__icon" style={{display:"flex",justifyContent:"center",color:"var(--color-text-secondary)"}}><IconStore size={28}/></div>
             <div className="dashboard-empty__title">This is for restaurant owners.</div>
             <div className="dashboard-empty__body">
               Your account is set up as a foodie. To access the business dashboard, create a separate restaurant account or contact support.
@@ -565,7 +566,7 @@ export default function DashboardPage() {
       <div className="dashboard">
         <div className="dashboard-main" style={{ gridColumn: '1/-1' }}>
           <div className="dashboard-empty">
-            <div className="dashboard-empty__icon">📍</div>
+            <div className="dashboard-empty__icon" style={{display:"flex",justifyContent:"center",color:"var(--color-text-secondary)"}}><IconMapPin size={28}/></div>
             <div className="dashboard-empty__title">No listing claimed yet.</div>
             <div className="dashboard-empty__body">
               Find your restaurant on Restau-RANT and claim it to get access to your dashboard.
@@ -657,7 +658,7 @@ export default function DashboardPage() {
             <div className="dashboard-header__title">
               {restaurant.name}
               {restaurant.verified
-                ? <span className="dashboard-header__verified-badge">✓ Verified</span>
+                ? <span className="dashboard-header__verified-badge"><IconCheck size={11} />&nbsp;Verified</span>
                 : <span className="dashboard-header__claimed-badge">Claimed</span>
               }
             </div>
@@ -699,7 +700,7 @@ export default function DashboardPage() {
                   <div className="dashboard-stat-card__label">Helpful Votes</div>
                   <div className="dashboard-stat-card__value" style={{ filter: 'blur(6px)' }}>9,999</div>
                   <div className="dashboard-stat-card__lock">
-                    <span className="dashboard-stat-card__lock-icon">🔒</span>
+                    <span className="dashboard-stat-card__lock-icon" style={{display:"inline-flex",verticalAlign:"middle"}}><IconLock size={12}/></span>
                     <span className="dashboard-stat-card__lock-label">Pro feature</span>
                   </div>
                 </div>

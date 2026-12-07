@@ -80,7 +80,6 @@
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
   color: var(--color-text-secondary);
-  font-size: var(--text-lg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -90,7 +89,7 @@
 }
 
 .rant-modal__close:hover {
-  background: var(--color-bg-surface);
+  background: var(--color-bg-base);
   color: var(--color-text-primary);
   border-color: var(--color-text-secondary);
 }
@@ -376,13 +375,19 @@
 .photo-upload-zone:hover,
 .photo-upload-zone--dragover {
   border-color: var(--color-accent);
-  background: rgba(232, 255, 71, 0.03);
+  background: rgba(249, 115, 22, 0.04);
 }
 
 .photo-upload-zone__icon {
-  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
   margin-bottom: var(--space-3);
-  opacity: 0.5;
 }
 
 .photo-upload-zone__label {
@@ -619,7 +624,15 @@
 }
 
 .rant-modal__success-icon {
-  font-size: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-full);
+  background: rgba(249, 115, 22, 0.08);
+  color: var(--color-accent);
+  border: 1px solid rgba(249, 115, 22, 0.2);
   animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 

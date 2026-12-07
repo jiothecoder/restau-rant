@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { IconSparkles, IconWarning } from '../components/ui/Icons'
 import { useNavigate } from 'react-router-dom'
 import { supabase, isSupabaseReady } from '../services/supabase'
 
@@ -98,7 +99,7 @@ export default function AuthCallbackPage() {
 
         {status === 'success' && (
           <>
-            <div style={{ fontSize: '2.5rem', animation: 'popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)' }}>🎉</div>
+            <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(249,115,22,0.08)', border: '1px solid rgba(249,115,22,0.2)', color: 'var(--color-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)' }}><IconSparkles size={28} /></div>
             <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 'var(--text-2xl)', letterSpacing: '-0.02em', color: 'var(--color-text-primary)' }}>
               You're confirmed.
             </div>
@@ -125,7 +126,7 @@ export default function AuthCallbackPage() {
 
         {status === 'error' && (
           <>
-            <div style={{ fontSize: '2.5rem' }}>⚠️</div>
+            <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.2)', color: 'var(--color-destructive)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><IconWarning size={28} /></div>
             <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 'var(--text-2xl)', letterSpacing: '-0.02em', color: 'var(--color-text-primary)' }}>
               Something went wrong.
             </div>
