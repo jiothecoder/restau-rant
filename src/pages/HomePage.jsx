@@ -20,10 +20,11 @@ function normalizeRestaurant(r) {
   const averageRating = totalReviews > 0
     ? ratings.reduce((sum, n) => sum + n, 0) / totalReviews
     : 0
-  // Pick the highest-rated review with a body for the card snippet
+  // Pick the highest-rated review with a body for the card snippet (no profile join on this query)
   const topReview = reviews
     .filter(rv => rv.body && rv.body.trim().length > 10)
     .sort((a, b) => b.rating - a.rating)[0] || null
+  if (topReview) topReview.profiles = null  // profiles not fetched on list query
   return {
     ...r,
     priceRange:  r.price_range  ?? r.priceRange  ?? 0,

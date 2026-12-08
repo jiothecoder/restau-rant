@@ -21,19 +21,16 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!isSupabaseReady()) {
-      // Running without Supabase — stay in unauthenticated state
       setLoading(false)
       return
     }
 
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
-      if (session?.user) fetchProfile(session.user.id)
-      else setLoading(false)
-    })
+    let didSetLoading = false
+    function finish() {
+      if (!didSetLoading) { didSetLoading = true; setLoading(false) }
+    }
 
-    // Listen for auth state changes
+    // Listen for auth state changes first so we don't miss INITIAL_SESSION
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         setSession(session)
@@ -42,19 +39,21 @@ export function AuthProvider({ children }) {
         } else {
           setProfile(null)
         }
-        setLoading(false)
+        finish()
       }
     )
 
+    // Also get the current session in case onAuthStateChange already fired
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      // onAuthStateChange will handle the state; this is just a safety fallback
+      if (!session?.user) {
+        setSession(null)
+        finish()
+      }
+    }).catch(finish)
+
     return () => subscription.unsubscribe()
   }, [fetchProfile])
-
-  // Re-fetch profile after it loads (covers the initial load race condition)
-  useEffect(() => {
-    if (session?.user && !profile) {
-      fetchProfile(session.user.id).finally(() => setLoading(false))
-    }
-  }, [session, profile, fetchProfile])
 
   // ── Derived state ──────────────────────────────────────────────────────────
   const user           = session?.user ?? null
