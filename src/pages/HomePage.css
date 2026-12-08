@@ -171,7 +171,7 @@
 }
 
 .sort-bar__btn {
-  height: 32px;
+  height: 36px;
   padding: 0 var(--space-4);
   border-radius: var(--radius-full);
   font-family: var(--font-body);
@@ -248,16 +248,24 @@
 .restaurant-card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-lg);
-  border-color: #3e3e3e;
+  border-color: var(--color-text-secondary);
 }
 
-/* Staggered entrance animation */
-.restaurant-card:nth-child(1) { animation-delay: 0.05s; }
-.restaurant-card:nth-child(2) { animation-delay: 0.10s; }
-.restaurant-card:nth-child(3) { animation-delay: 0.15s; }
-.restaurant-card:nth-child(4) { animation-delay: 0.20s; }
-.restaurant-card:nth-child(5) { animation-delay: 0.25s; }
-.restaurant-card:nth-child(6) { animation-delay: 0.30s; }
+/* Staggered entrance animation — cap at 100ms per card, max 0.6s */
+.restaurant-card {
+  animation-delay: calc(var(--card-index, 0) * 0.06s);
+}
+.restaurant-card:nth-child(1)  { --card-index: 1; }
+.restaurant-card:nth-child(2)  { --card-index: 2; }
+.restaurant-card:nth-child(3)  { --card-index: 3; }
+.restaurant-card:nth-child(4)  { --card-index: 4; }
+.restaurant-card:nth-child(5)  { --card-index: 5; }
+.restaurant-card:nth-child(6)  { --card-index: 6; }
+.restaurant-card:nth-child(7)  { --card-index: 7; }
+.restaurant-card:nth-child(8)  { --card-index: 8; }
+.restaurant-card:nth-child(9)  { --card-index: 9; }
+.restaurant-card:nth-child(10) { --card-index: 10; }
+.restaurant-card:nth-child(n+11) { --card-index: 10; }
 
 .restaurant-card__image-wrapper {
   position: relative;
@@ -637,4 +645,65 @@
   object-fit: cover;
   border-radius: 50%;
   background: transparent;
+}
+
+/* ── Skeleton loading cards ───────────────────────────────────────────────── */
+
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-elevated) 25%,
+    var(--color-bg-muted)    50%,
+    var(--color-bg-elevated) 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+  border-radius: var(--radius-sm);
+}
+
+.restaurant-card--skeleton {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.restaurant-card--skeleton .sk-image {
+  aspect-ratio: 16 / 10;
+  width: 100%;
+}
+
+.restaurant-card--skeleton .sk-body {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.restaurant-card--skeleton .sk-name {
+  height: 20px;
+  width: 65%;
+}
+
+.restaurant-card--skeleton .sk-meta {
+  height: 13px;
+  width: 80%;
+}
+
+.restaurant-card--skeleton .sk-snippet {
+  height: 13px;
+  width: 90%;
+}
+
+.restaurant-card--skeleton .sk-snippet-2 {
+  height: 13px;
+  width: 70%;
 }

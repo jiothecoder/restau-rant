@@ -48,3 +48,16 @@ h3 { font-variation-settings: 'opsz' 36;  letter-spacing: -0.01em; }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-secondary);
 }
+
+/* ── Image fade-in on load ───────────────────────────────────────────────── */
+/* Images start transparent and fade in when the browser fires onLoad.       */
+/* Add className="img-fade" to any <img> you want this on.                   */
+
+.img-fade {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.img-fade.img-fade--loaded {
+  opacity: 1;
+}

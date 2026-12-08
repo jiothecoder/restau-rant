@@ -65,6 +65,22 @@ function PriceDisplay({ range }) {
   )
 }
 
+// ─── Skeleton Card ────────────────────────────────────────────────────────────
+
+function SkeletonCard() {
+  return (
+    <div className="restaurant-card--skeleton" aria-hidden="true">
+      <div className="sk-image skeleton" />
+      <div className="sk-body">
+        <div className="sk-name skeleton" />
+        <div className="sk-meta skeleton" />
+        <div className="sk-snippet skeleton" />
+        <div className="sk-snippet-2 skeleton" />
+      </div>
+    </div>
+  )
+}
+
 // ─── Restaurant Card ──────────────────────────────────────────────────────────
 
 const PLACEHOLDER_IMAGE = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80'
@@ -101,8 +117,9 @@ function RestaurantCard({ restaurant }) {
         <img
           src={coverImage || PLACEHOLDER_IMAGE}
           alt={name}
-          className="restaurant-card__image"
+          className="restaurant-card__image img-fade"
           loading="lazy"
+          onLoad={e => e.currentTarget.classList.add('img-fade--loaded')}
         />
         {verified && (
           <span className="restaurant-card__badge restaurant-card__badge--verified">Verified</span>
@@ -257,7 +274,7 @@ export default function HomePage() {
         aria-label="Restaurant listings"
       >
         {loading ? (
-          <p className="restaurant-grid__empty">Loading…</p>
+          Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
         ) : sortedRestaurants.length === 0 ? (
           <p className="restaurant-grid__empty">No restaurants found yet. <a href="/restaurant/submit">Add one!</a></p>
         ) : (

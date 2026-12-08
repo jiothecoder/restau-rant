@@ -665,3 +665,50 @@
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-full);
 }
+/* ── Mobile responsiveness ───────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .rant-modal-overlay {
+    /* On mobile, sheet slides up from bottom */
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .rant-modal {
+    max-width: 100%;
+    max-height: 92vh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    /* Slide up instead of scale in */
+    animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes modalSlideUp {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+  }
+
+  /* Pull handle indicator */
+  .rant-modal::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 4px;
+    background: var(--color-border);
+    border-radius: var(--radius-full);
+    margin: var(--space-3) auto 0;
+    flex-shrink: 0;
+  }
+
+  .rant-modal__header {
+    padding: var(--space-3) var(--space-5);
+  }
+
+  .rant-modal__body {
+    padding: var(--space-5);
+  }
+
+  .rant-modal__footer {
+    padding: var(--space-4) var(--space-5);
+    padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  }
+}

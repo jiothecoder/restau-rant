@@ -350,3 +350,39 @@
   height: 1px;
   background: var(--color-border);
 }
+/* ── Mobile responsiveness ───────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .auth-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .auth-modal {
+    max-width: 100%;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-top: 2px solid var(--color-accent);
+    animation: authSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
+  }
+
+  @keyframes authSlideUp {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+  }
+
+  /* Pull handle */
+  .auth-modal::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 4px;
+    background: var(--color-border);
+    border-radius: var(--radius-full);
+    margin: var(--space-3) auto -var(--space-1);
+  }
+
+  .auth-modal__content {
+    padding: var(--space-5) var(--space-6);
+  }
+}

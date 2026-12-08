@@ -195,7 +195,7 @@ function RantCardFull({ rant, restaurant, onDelete }) {
       <Link to={`/restaurant/${slug}`} className="rant-card-full">
         {coverImage && (
           <div className="rant-card-full__image-wrapper">
-            <img src={coverImage} alt={name} className="rant-card-full__image" loading="lazy" />
+            <img src={coverImage} alt={name} className="rant-card-full__image img-fade" loading="lazy" onLoad={e => e.currentTarget.classList.add('img-fade--loaded')} />
             <div className="rant-card-full__image-overlay">
               <span className="rant-card-full__image-label">{cuisine}</span>
             </div>
@@ -308,10 +308,16 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div style={{ padding: 'var(--space-16)', textAlign: 'center',
-        fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)',
-        color: 'var(--color-text-secondary)' }}>
-        Loading profile…
+      <div className="profile-skeleton" aria-hidden="true">
+        <div className="profile-sk-banner" />
+        <div className="profile-sk-body">
+          <div className="profile-sk-avatar" />
+          <div className="profile-sk-info">
+            <div className="profile-sk-name" />
+            <div className="profile-sk-meta" />
+          </div>
+        </div>
+        <div className="profile-sk-tabs" />
       </div>
     )
   }

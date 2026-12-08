@@ -152,8 +152,9 @@ function ResultCard({ restaurant }) {
         <img
           src={coverImage || PLACEHOLDER_IMAGE}
           alt={name}
-          className="result-card__image"
+          className="result-card__image img-fade"
           loading="lazy"
+          onLoad={e => e.currentTarget.classList.add('img-fade--loaded')}
         />
         <div className="result-card__price"><PriceDisplay range={priceRange} /></div>
       </div>
@@ -197,6 +198,21 @@ function ResultCard({ restaurant }) {
         </div>
       </div>
     </Link>
+  )
+}
+
+// ─── Skeleton Result Card ─────────────────────────────────────────────────────
+
+function SkeletonResultCard() {
+  return (
+    <div className="result-card--skeleton" aria-hidden="true">
+      <div className="sk-image skeleton" />
+      <div className="sk-body">
+        <div className="sk-name skeleton" />
+        <div className="sk-meta skeleton" />
+        <div className="sk-tags skeleton" />
+      </div>
+    </div>
   )
 }
 
@@ -344,9 +360,7 @@ export default function SearchPage() {
               </div>
             </div>
             {loading ? (
-              <div className="search-empty">
-                <p className="search-empty__sub">Loading…</p>
-              </div>
+              Array.from({ length: 5 }).map((_, i) => <SkeletonResultCard key={i} />)
             ) : sorted.length === 0 ? (
               <div className="search-empty">
                 <h2 className="search-empty__title">No results found.</h2>

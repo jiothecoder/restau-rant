@@ -541,7 +541,8 @@ function GalleryTab({ restaurant, restaurantReviews, onPhotoClick }) {
             <div key={i} className="gallery-item" onClick={() => onPhotoClick(photo.src)}
               role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && onPhotoClick(photo.src)}>
               <img src={photo.src} alt={`Photo by ${photo.userName}`}
-                className="gallery-item__image" loading="lazy" />
+                className="gallery-item__image img-fade" loading="lazy"
+                onLoad={e => e.currentTarget.classList.add('img-fade--loaded')} />
               <div className="gallery-item__overlay">
                 <div className="gallery-item__meta">
                   <span className={`gallery-item__source gallery-item__source--${photo.source}`}>
@@ -657,10 +658,16 @@ export default function RestaurantPage() {
 
   if (loading) {
     return (
-      <div style={{ padding: 'var(--space-16)', textAlign: 'center',
-        fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)',
-        color: 'var(--color-text-secondary)' }}>
-        Loading…
+      <div className="restaurant-page-skeleton" aria-hidden="true">
+        <div className="rp-sk-hero" />
+        <div className="rp-sk-body">
+          <div className="rp-sk-name" />
+          <div className="rp-sk-meta" />
+          <div className="rp-sk-divider" />
+          <div className="rp-sk-line" />
+          <div className="rp-sk-line rp-sk-line--short" />
+          <div className="rp-sk-line" />
+        </div>
       </div>
     )
   }
@@ -713,7 +720,7 @@ export default function RestaurantPage() {
     <>
       {/* Hero */}
       <div className="restaurant-hero">
-        {heroImage && <img src={heroImage} alt={name} className="restaurant-hero__image" />}
+        {heroImage && <img src={heroImage} alt={name} className="restaurant-hero__image img-fade" onLoad={e => e.currentTarget.classList.add('img-fade--loaded')} />}
         <div className="restaurant-hero__overlay" />
         <div className="restaurant-hero__content">
           {tags.length > 0 && (
