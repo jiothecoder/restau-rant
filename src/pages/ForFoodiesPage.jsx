@@ -258,7 +258,7 @@ function MockReviewCard() {
               marginBottom: '-1px',
               cursor: 'pointer',
             }}>
-              {tab} {i === 0 && <span style={{ background: 'rgba(232,255,71,0.15)', color: 'var(--color-accent)', borderRadius: '999px', padding: '0 4px', fontSize: '8px' }}>3</span>}
+              {tab} {i === 0 && <span style={{ background: 'rgba(249,115,22,0.15)', color: 'var(--color-accent)', borderRadius: '999px', padding: '0 4px', fontSize: '8px' }}>3</span>}
             </div>
           ))}
         </div>
@@ -387,8 +387,8 @@ export default function ForFoodiesPage() {
               <div key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)' }}>
                 <span style={{
                   width: '18px', height: '18px',
-                  background: 'rgba(232,255,71,0.12)',
-                  border: '1px solid rgba(232,255,71,0.25)',
+                  background: 'rgba(249,115,22,0.12)',
+                  border: '1px solid rgba(249,115,22,0.25)',
                   borderRadius: '999px', display: 'flex', alignItems: 'center', justifyContent: 'center',
                   flexShrink: 0, marginTop: '2px',
                 }}>

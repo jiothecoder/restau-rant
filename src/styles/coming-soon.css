@@ -242,7 +242,7 @@
 }
 
 .cs-feature-card:hover {
-  border-color: rgba(232, 255, 71, 0.2);
+  border-color: rgba(249, 115, 22, 0.2);
   transform: translateY(-2px);
 }
 
@@ -295,7 +295,7 @@
 
 .cs-waitlist__input:focus {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(232, 255, 71, 0.08);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.08);
 }
 
 .cs-waitlist__btn {
@@ -493,8 +493,8 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-accent);
-  background: rgba(232, 255, 71, 0.12);
-  border: 1px solid rgba(232, 255, 71, 0.25);
+  background: rgba(249, 115, 22, 0.12);
+  border: 1px solid rgba(249, 115, 22, 0.25);
   padding: 2px 7px;
   border-radius: var(--radius-full);
 }
@@ -600,8 +600,8 @@
   position: absolute;
   inset: 0;
   background-image:
-    repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(232,255,71,0.02) 60px, rgba(232,255,71,0.02) 61px),
-    repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(232,255,71,0.02) 60px, rgba(232,255,71,0.02) 61px);
+    repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(249,115,22,0.02) 60px, rgba(249,115,22,0.02) 61px),
+    repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(249,115,22,0.02) 60px, rgba(249,115,22,0.02) 61px);
   pointer-events: none;
 }
 
@@ -614,7 +614,7 @@
   transform: translate(-50%, -50%);
   width: 600px;
   height: 400px;
-  background: radial-gradient(ellipse, rgba(232,255,71,0.06) 0%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(249,115,22,0.06) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -637,8 +637,8 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-accent);
-  background: rgba(232, 255, 71, 0.08);
-  border: 1px solid rgba(232, 255, 71, 0.2);
+  background: rgba(249, 115, 22, 0.08);
+  border: 1px solid rgba(249, 115, 22, 0.2);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-full);
 }
@@ -832,7 +832,7 @@
 .cs-mockup-glow {
   position: absolute;
   inset: -20px;
-  background: radial-gradient(ellipse, rgba(232,255,71,0.08) 0%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(249,115,22,0.08) 0%, transparent 70%);
   pointer-events: none;
   border-radius: var(--radius-xl);
 }

@@ -34,8 +34,8 @@
   position: absolute;
   inset: 0;
   background-image:
-    repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(232,255,71,0.015) 40px, rgba(232,255,71,0.015) 41px),
-    repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(232,255,71,0.015) 40px, rgba(232,255,71,0.015) 41px);
+    repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(249,115,22,0.015) 40px, rgba(249,115,22,0.015) 41px),
+    repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(249,115,22,0.015) 40px, rgba(249,115,22,0.015) 41px);
 }
 
 /* ── Profile Header ───────────────────────────────────────────────────────── */
@@ -140,8 +140,8 @@
   font-family: var(--font-mono);
   font-weight: var(--font-weight-medium);
   color: var(--color-accent);
-  background: rgba(232, 255, 71, 0.12);
-  border: 1px solid rgba(232, 255, 71, 0.25);
+  background: rgba(249, 115, 22, 0.12);
+  border: 1px solid rgba(249, 115, 22, 0.25);
   padding: 2px 8px;
   border-radius: var(--radius-full);
   letter-spacing: 0.06em;
@@ -577,4 +577,83 @@
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+/* ── Rant card delete controls ───────────────────────────────────────────── */
+
+.rant-card__delete-btn {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  opacity: 0.4;
+  transition: opacity var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+  z-index: 2;
+}
+
+.rant-card__delete-btn:hover {
+  opacity: 1;
+  color: var(--color-destructive);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.rant-card__delete-confirm-zone {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  z-index: 2;
+}
+
+.rant-card__delete-prompt {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-text-secondary);
+}
+
+.rant-card__delete-yes {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-destructive);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.rant-card__delete-no {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 4px;
+  opacity: 0.7;
+}
+
+.rant-card__delete-busy {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  opacity: 0.6;
+  z-index: 2;
 }

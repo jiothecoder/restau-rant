@@ -174,7 +174,7 @@
 
 .auth-field__input:focus {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(232, 255, 71, 0.08);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.08);
 }
 
 .auth-field__input--error {

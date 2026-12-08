@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { getRestaurants } from '../services/supabase'
 import { useSEO } from '../hooks/useSEO'
 import './HomePage.css'
@@ -82,6 +82,7 @@ function ReviewerAvatar({ username, avatarUrl, size = 20 }) {
 }
 
 function RestaurantCard({ restaurant }) {
+  const navigate = useNavigate()
   const { name, slug, cuisine, neighborhood, state,
           coverImage, priceRange, verified, claimed, stats } = restaurant
 
@@ -160,7 +161,7 @@ function RestaurantCard({ restaurant }) {
             <span className="restaurant-card__unclaimed-text">Owner not verified</span>
             <button
               className="restaurant-card__unclaimed-cta"
-              onClick={e => { e.preventDefault(); e.stopPropagation() }}
+              onClick={e => { e.preventDefault(); e.stopPropagation(); navigate(`/claim/${slug}`) }}
             >
               Claim listing \u2192
             </button>

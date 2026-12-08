@@ -93,7 +93,7 @@
 
 .search-page__input:focus {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(232,255,71,0.1);
+  box-shadow: 0 0 0 3px rgba(249,115,22,0.1);
 }
 
 .search-page__search-btn {
@@ -471,8 +471,8 @@
 .result-card__badge--verified { background: var(--color-verified); color: var(--color-text-inverse); }
 
 .result-card__badge--unclaimed {
-  background: rgba(232,255,71,0.1);
-  border: 1px solid rgba(232,255,71,0.25);
+  background: rgba(249,115,22,0.1);
+  border: 1px solid rgba(249,115,22,0.25);
   color: var(--color-accent);
 }
 

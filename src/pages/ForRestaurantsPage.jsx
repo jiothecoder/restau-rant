@@ -395,7 +395,7 @@ export default function ForRestaurantsPage() {
           </div>
 
           {/* Pro */}
-          <div style={{ background: 'rgba(232,255,71,0.04)', border: '1px solid rgba(232,255,71,0.25)', borderRadius: 'var(--radius-xl)', padding: 'var(--space-8)' }}>
+          <div style={{ background: 'rgba(249,115,22,0.04)', border: '1px solid rgba(249,115,22,0.25)', borderRadius: 'var(--radius-xl)', padding: 'var(--space-8)' }}>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--color-accent)', marginBottom: 'var(--space-2)' }}>
               Pro
             </div>

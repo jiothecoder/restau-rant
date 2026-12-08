@@ -6,7 +6,7 @@ import { useSEO } from '../hooks/useSEO'
 import WriteRantModal from '../components/ui/WriteRantModal'
 import AuthModal from '../components/ui/AuthModal'
 import './RestaurantPage.css'
-import { IconX, IconUtensils } from '../components/ui/Icons'
+import { IconX, IconUtensils, IconTrash } from '../components/ui/Icons'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -250,37 +250,18 @@ function ReviewCard({ review, onPhotoClick, onDelete }) {
         </button>
 
         {isOwnReview && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginLeft: 'auto' }}>
+          <div className="review-card__delete-zone">
             {deleteState === 'confirm' ? (
               <>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px',
-                  color: 'var(--color-text-secondary)' }}>Delete this rant?</span>
-                <button onClick={handleDelete}
-                  style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700,
-                    color: 'var(--color-destructive)', background: 'none', border: 'none',
-                    cursor: 'pointer', padding: '2px 6px' }}>
-                  Yes
-                </button>
-                <button onClick={() => setDeleteState(null)}
-                  style={{ fontFamily: 'var(--font-mono)', fontSize: '11px',
-                    color: 'var(--color-text-secondary)', background: 'none', border: 'none',
-                    cursor: 'pointer', padding: '2px 6px' }}>
-                  Cancel
-                </button>
+                <span className="review-card__delete-prompt">Delete this rant?</span>
+                <button onClick={handleDelete} className="review-card__delete-confirm">Yes, delete</button>
+                <button onClick={() => setDeleteState(null)} className="review-card__delete-cancel">Cancel</button>
               </>
             ) : deleteState === 'busy' ? (
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px',
-                color: 'var(--color-text-secondary)' }}>Deleting…</span>
+              <span className="review-card__delete-busy">Deleting…</span>
             ) : (
-              <button onClick={() => setDeleteState('confirm')}
-                title="Delete rant"
-                style={{ fontFamily: 'var(--font-mono)', fontSize: '11px',
-                  color: 'var(--color-text-secondary)', background: 'none', border: 'none',
-                  cursor: 'pointer', padding: '2px 4px', opacity: 0.6 }}
-                onMouseEnter={e => e.currentTarget.style.opacity = '1'}
-                onMouseLeave={e => e.currentTarget.style.opacity = '0.6'}
-              >
-                Delete
+              <button onClick={() => setDeleteState('confirm')} className="review-card__delete-btn" title="Delete rant">
+                <IconTrash size={14} />
               </button>
             )}
           </div>

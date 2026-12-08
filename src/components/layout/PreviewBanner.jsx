@@ -30,7 +30,7 @@ export default function PreviewBanner() {
       letterSpacing:  '0.04em',
     }}>
       <span style={{
-        background:    'rgba(232,255,71,0.12)',
+        background:    'rgba(249,115,22,0.12)',
         color:         'var(--color-accent)',
         fontWeight:    700,
         padding:       '2px 8px',

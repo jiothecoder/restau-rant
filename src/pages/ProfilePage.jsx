@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useSEO } from '../hooks/useSEO'
 import { supabase, isSupabaseReady, updateProfile, deleteReview, uploadAvatar, uploadBanner } from '../services/supabase'
 import './ProfilePage.css'
+import { IconTrash } from '../components/ui/Icons'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -98,27 +99,14 @@ function DeleteButton({ rantId, onDelete, confirm, setConfirm }) {
   }
 
   if (busy) return (
-    <span style={{ position: 'absolute', bottom: 12, right: 12,
-      fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--color-text-secondary)' }}>
-      Deleting…
-    </span>
+    <span className="rant-card__delete-busy">Deleting…</span>
   )
 
   if (confirm) return (
-    <div style={{ position: 'absolute', bottom: 10, right: 10,
-      display: 'flex', alignItems: 'center', gap: 4,
-      background: 'var(--color-bg-elevated)', borderRadius: 'var(--radius-sm)',
-      padding: '4px 8px', border: '1px solid var(--color-border)' }}>
-      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px',
-        color: 'var(--color-text-secondary)' }}>Delete?</span>
-      <button onClick={handleDelete}
-        style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 700,
-          color: 'var(--color-destructive)', background: 'none', border: 'none',
-          cursor: 'pointer', padding: '0 4px' }}>Yes</button>
-      <button onClick={e => { e.preventDefault(); setConfirm(false) }}
-        style={{ fontFamily: 'var(--font-mono)', fontSize: '10px',
-          color: 'var(--color-text-secondary)', background: 'none', border: 'none',
-          cursor: 'pointer', padding: '0 4px' }}>No</button>
+    <div className="rant-card__delete-confirm-zone">
+      <span className="rant-card__delete-prompt">Delete?</span>
+      <button onClick={handleDelete} className="rant-card__delete-yes">Yes</button>
+      <button onClick={e => { e.preventDefault(); setConfirm(false) }} className="rant-card__delete-no">No</button>
     </div>
   )
 
@@ -126,15 +114,9 @@ function DeleteButton({ rantId, onDelete, confirm, setConfirm }) {
     <button
       onClick={e => { e.preventDefault(); setConfirm(true) }}
       title="Delete rant"
-      style={{ position: 'absolute', bottom: 10, right: 10,
-        fontFamily: 'var(--font-mono)', fontSize: '10px',
-        color: 'var(--color-text-secondary)', background: 'none', border: 'none',
-        cursor: 'pointer', opacity: 0.5, padding: '2px 6px',
-        borderRadius: 'var(--radius-sm)' }}
-      onMouseEnter={e => e.currentTarget.style.opacity = '1'}
-      onMouseLeave={e => e.currentTarget.style.opacity = '0.5'}
+      className="rant-card__delete-btn"
     >
-      Delete
+      <IconTrash size={13} />
     </button>
   )
 }

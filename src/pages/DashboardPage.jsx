@@ -299,7 +299,7 @@ export function AnalyticsTab({ viewsData, viewRows, prevViews, reviews }) {
             {viewsData.map((v, i) => (
               <div key={i} className="dashboard-chart__bar-wrap">
                 <div className="dashboard-chart__bar"
-                  style={{ height: `${(v / maxDay) * 100}%`, background: `rgba(232, 255, 71, ${0.25 + (i / viewsData.length) * 0.75})` }}
+                  style={{ height: `${(v / maxDay) * 100}%`, background: `rgba(249, 115, 22, ${0.25 + (i / viewsData.length) * 0.75})` }}
                   title={`${v} views`} />
               </div>
             ))}
@@ -616,7 +616,7 @@ export default function DashboardPage() {
             <span className="dashboard-nav__icon">{item.icon}</span>
             {item.label}
             {item.pro && (
-              <span style={{ marginLeft: 'auto', fontSize: '9px', fontFamily: 'var(--font-mono)', background: 'rgba(232,255,71,0.1)', color: 'var(--color-accent)', padding: '1px 6px', borderRadius: '999px', letterSpacing: '0.06em' }}>
+              <span style={{ marginLeft: 'auto', fontSize: '9px', fontFamily: 'var(--font-mono)', background: 'rgba(249,115,22,0.1)', color: 'var(--color-accent)', padding: '1px 6px', borderRadius: '999px', letterSpacing: '0.06em' }}>
                 PRO
               </span>
             )}
@@ -638,7 +638,7 @@ export default function DashboardPage() {
             </button>
             <button
               className="dashboard-sidebar__upgrade-btn"
-              style={{ marginTop: 'var(--space-2)', background: 'transparent', border: '1px solid rgba(232,255,71,0.3)', color: 'var(--color-accent)' }}
+              style={{ marginTop: 'var(--space-2)', background: 'transparent', border: '1px solid rgba(249,115,22,0.3)', color: 'var(--color-accent)' }}
               onClick={() => startUpgrade('yearly')}
               disabled={upgrading}
             >
@@ -721,7 +721,7 @@ export default function DashboardPage() {
                         className={`dashboard-chart__bar${i === viewsData.length - 1 ? ' dashboard-chart__bar--today' : ''}`}
                         style={{
                           height: `${(v / maxViews) * 100}%`,
-                          background: `rgba(232, 255, 71, ${0.25 + (i / viewsData.length) * 0.75})`,
+                          background: `rgba(249, 115, 22, ${0.25 + (i / viewsData.length) * 0.75})`,
                         }}
                         title={`Day ${i + 1}: ${v} views`}
                       />

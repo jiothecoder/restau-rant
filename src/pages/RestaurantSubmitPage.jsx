@@ -278,8 +278,8 @@ function StepDescription({ form, setForm }) {
 
       <div style={{
         padding: 'var(--space-4)',
-        background: 'rgba(232, 255, 71, 0.04)',
-        border: '1px solid rgba(232, 255, 71, 0.15)',
+        background: 'rgba(249, 115, 22, 0.04)',
+        border: '1px solid rgba(249, 115, 22, 0.15)',
         borderRadius: 'var(--radius-md)',
       }}>
         <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-accent)', marginBottom: 'var(--space-2)' }}>

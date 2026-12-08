@@ -4,12 +4,14 @@
   --color-bg-base:        #0f0c09;
   --color-bg-surface:     #1c1712;
   --color-bg-elevated:    #262018;
+  --color-bg-muted:       #201a12;
 
   --color-accent:         #f97316;
   --color-accent-muted:   #c2560e;
 
   --color-text-primary:   #faf0e6;
   --color-text-secondary: #a89070;
+  --color-text-tertiary:  #6b5844;
   --color-text-inverse:   #0f0c09;
 
   --color-verified:       #4ade80;
