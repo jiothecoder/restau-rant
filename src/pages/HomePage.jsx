@@ -155,9 +155,9 @@ function RestaurantCard({ restaurant }) {
 
         {/* Review snippet */}
         {snippet ? (
-          <p className="restaurant-card__snippet">\u201c{snippet}\u201d</p>
+          <p className="restaurant-card__snippet">{'\u201c'}{snippet}{'\u201d'}</p>
         ) : !hasReviews ? (
-          <p className="restaurant-card__no-reviews">Be the first to rant \u2192</p>
+          <p className="restaurant-card__no-reviews">Be the first to rant {'\u2192'}</p>
         ) : null}
 
         {/* Reviewer */}
@@ -180,7 +180,7 @@ function RestaurantCard({ restaurant }) {
               className="restaurant-card__unclaimed-cta"
               onClick={e => { e.preventDefault(); e.stopPropagation(); navigate(`/claim/${slug}`) }}
             >
-              Claim listing \u2192
+              Claim listing {'\u2192'}
             </button>
           </div>
         )}
