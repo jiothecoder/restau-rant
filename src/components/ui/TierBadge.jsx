@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { getTier, getTierProgress } from '../../lib/tiers'
 import './TierBadge.css'
 
@@ -54,6 +55,7 @@ export function TierProgress({ points = 0, reviewCount = 0 }) {
         <div className="tier-progress__fill" style={{ width: `${pct}%` }} />
       </div>
       <div className="tier-progress__caption">{caption}</div>
+      <Link to="/tiers" className="tier-progress__link">How tiers and points work</Link>
     </div>
   )
 }

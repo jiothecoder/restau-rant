@@ -4,11 +4,11 @@
 // decides how to display them.
 
 export const TIERS = [
-  { key: 'mumbler',    name: 'Mumbler',    min: 0,    minReviews: 0,   color: '#a8957f', rgb: '168, 149, 127', blurb: 'Just getting started.' },
-  { key: 'yapper',     name: 'Yapper',     min: 250,  minReviews: 0,   color: '#e8a64a', rgb: '232, 166, 74', blurb: 'Opinions are forming.' },
-  { key: 'blabber',    name: 'Blabber',    min: 1000, minReviews: 0,   color: '#f97316', rgb: '249, 115, 22', blurb: 'People know your name at the counter.' },
-  { key: 'jabber-jaw', name: 'Jabber Jaw', min: 3000, minReviews: 0,   color: '#ef4b25', rgb: '239, 75, 37', blurb: 'Nothing goes unreviewed.' },
-  { key: 'ranter',     name: 'RANTER',     min: 8000, minReviews: 100, color: '#fbbf24', rgb: '251, 191, 36', blurb: 'The loudest voice in town.' },
+  { key: 'mumbler', approxReviews: 0,    name: 'Mumbler',    min: 0,    minReviews: 0,   color: '#a8957f', rgb: '168, 149, 127', blurb: 'Just getting started.' },
+  { key: 'yapper', approxReviews: 6,     name: 'Yapper',     min: 250,  minReviews: 0,   color: '#e8a64a', rgb: '232, 166, 74', blurb: 'Opinions are forming.' },
+  { key: 'blabber', approxReviews: 25,    name: 'Blabber',    min: 1000, minReviews: 0,   color: '#f97316', rgb: '249, 115, 22', blurb: 'People know your name at the counter.' },
+  { key: 'jabber-jaw', approxReviews: 75, name: 'Jabber Jaw', min: 3000, minReviews: 0,   color: '#ef4b25', rgb: '239, 75, 37', blurb: 'Nothing goes unreviewed.' },
+  { key: 'ranter', approxReviews: 200,     name: 'RANTER',     min: 8000, minReviews: 100, color: '#fbbf24', rgb: '251, 191, 36', blurb: 'The loudest voice in town.' },
 ]
 
 export const POINT_VALUES = [

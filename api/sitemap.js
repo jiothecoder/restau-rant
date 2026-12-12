@@ -30,6 +30,7 @@ export default async function handler(req, res) {
     { url: '/',               changefreq: 'daily',   priority: '1.0', lastmod: today },
     { url: '/for-foodies',   changefreq: 'monthly',  priority: '0.7', lastmod: today },
     { url: '/for-restaurants', changefreq: 'monthly', priority: '0.7', lastmod: today },
+    { url: '/tiers',          changefreq: 'monthly', priority: '0.6', lastmod: today },
   ]
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

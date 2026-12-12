@@ -1,0 +1,198 @@
+.tiers-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-6) var(--space-20);
+  animation: fadeUp 0.4s ease both;
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────────────── */
+
+.tiers-hero { margin-bottom: var(--space-8); }
+
+.tiers-hero__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: var(--space-3);
+}
+
+.tiers-hero__title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: var(--text-4xl);
+  line-height: 1.05;
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-4);
+}
+
+.tiers-hero__sub {
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  margin: 0;
+  max-width: 560px;
+}
+
+.tiers-section__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-2xl);
+  color: var(--color-text-primary);
+  margin: var(--space-10) 0 var(--space-5);
+}
+
+/* ── Ladder ───────────────────────────────────────────────────────────────── */
+
+.tiers-ladder {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+/* vertical rail behind the markers */
+.tiers-ladder::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 16px;
+  bottom: 16px;
+  width: 2px;
+  background: var(--color-border);
+}
+
+.tiers-step {
+  --tier-color: var(--color-accent);
+  --tier-rgb: 249, 115, 22;
+  position: relative;
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.tiers-step__marker {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--tier-color);
+  background: var(--color-bg-base);
+  border: 2px solid var(--tier-color);
+  z-index: 1;
+}
+
+.tiers-step__card {
+  flex: 1;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: var(--space-4) var(--space-5);
+}
+
+.tiers-step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.tiers-step__here {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-inverse);
+  background: var(--color-accent);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.tiers-step__blurb {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+  color: var(--color-text-primary);
+}
+
+.tiers-step__req {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.tiers-step__hint {
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+/* states for signed-in viewers */
+.tiers-step--reached .tiers-step__marker { background: var(--tier-color); color: var(--color-text-inverse); }
+.tiers-step--current .tiers-step__card   { border-color: var(--tier-color); box-shadow: 0 0 0 1px var(--tier-color); }
+.tiers-step--locked  .tiers-step__card   { opacity: 0.6; }
+.tiers-step--locked  .tiers-step__marker { border-color: var(--color-border); color: var(--color-text-tertiary); }
+
+/* ── Points list ──────────────────────────────────────────────────────────── */
+
+.tiers-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tiers-points__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tiers-points__row:last-child { border-bottom: none; }
+
+.tiers-points__pts {
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.tiers-fineprint {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+/* ── CTA ──────────────────────────────────────────────────────────────────── */
+
+.tiers-cta { margin-top: var(--space-10); }
+
+.tiers-cta__btn {
+  display: inline-block;
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-full);
+  text-decoration: none;
+}
+
+.tiers-cta__btn:hover { filter: brightness(1.08); }
+
+@media (max-width: 640px) {
+  .tiers-page { padding: var(--space-8) var(--space-4) calc(var(--space-20) + 56px); } /* clear bottom nav */
+  .tiers-hero__title { font-size: var(--text-3xl); }
+  .tiers-step__card { padding: var(--space-3) var(--space-4); }
+}

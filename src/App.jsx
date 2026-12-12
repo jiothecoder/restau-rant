@@ -16,6 +16,7 @@ import DemoDashboardPage from './pages/DemoDashboardPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import ForFoodiesPage from './pages/ForFoodiesPage'
 import ForRestaurantsPage from './pages/ForRestaurantsPage'
+import TiersPage from './pages/TiersPage'
 import BottomNav from './components/BottomNav'
 
 function App() {
@@ -49,6 +50,7 @@ function App() {
                 <Route path="/demo"                   element={<DemoDashboardPage />} />
                 <Route path="/for-foodies"            element={<ForFoodiesPage />} />
                 <Route path="/for-restaurants"        element={<ForRestaurantsPage />} />
+                <Route path="/tiers"                  element={<TiersPage />} />
               </Routes>
             </main>
             <Footer />
