@@ -5,6 +5,7 @@ import { useSEO } from '../hooks/useSEO'
 import { supabase, isSupabaseReady, updateProfile, deleteReview, uploadAvatar, uploadBanner } from '../services/supabase'
 import './ProfilePage.css'
 import { IconTrash } from '../components/ui/Icons'
+import TierBadge, { TierProgress } from '../components/ui/TierBadge'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -344,6 +345,7 @@ export default function ProfilePage() {
   const bannerUrl    = displayProfile.banner_url || null
   const isVerified   = displayProfile.verified   || false
   const points       = displayProfile.points     || 0
+  const reviewCount  = displayProfile.review_count || userRants.length || 0
   const bio          = displayProfile.bio        || null
   const joinYear     = displayProfile.created_at
     ? new Date(displayProfile.created_at).getFullYear()
@@ -524,7 +526,7 @@ export default function ProfilePage() {
             <>
               <div className="profile-header__username">
                 {displayName}
-                <span className="profile-header__ranter-badge">RANTER</span>
+                <TierBadge points={points} reviewCount={reviewCount} />
                 {isVerified && <span className="profile-header__verified-badge">Verified</span>}
               </div>
               <p className={`profile-header__bio${!bio ? ' profile-header__bio--empty' : ''}`}>
@@ -539,14 +541,12 @@ export default function ProfilePage() {
             <span className="profile-stats__value">{userRants.length}</span>
             <span className="profile-stats__label">Rants</span>
           </div>
-          {isVerified && (
-            <div className="profile-stats__item">
-              <span className="profile-stats__value profile-stats__value--accent">
-                {points.toLocaleString()}
-              </span>
-              <span className="profile-stats__label">Points</span>
-            </div>
-          )}
+          <div className="profile-stats__item">
+            <span className="profile-stats__value profile-stats__value--accent">
+              {points.toLocaleString()}
+            </span>
+            <span className="profile-stats__label">Points</span>
+          </div>
           <div className="profile-stats__item">
             <span className="profile-stats__value">{isVerified ? 'Verified' : 'Unverified'}</span>
             <span className="profile-stats__label">Status</span>
@@ -556,6 +556,10 @@ export default function ProfilePage() {
             <span className="profile-stats__label">Member since</span>
           </div>
         </div>
+
+        {displayProfile.account_type !== 'business' && (
+          <TierProgress points={points} reviewCount={reviewCount} />
+        )}
       </div>
 
       {/* Feed */}

@@ -65,6 +65,7 @@ export function AuthProvider({ children }) {
   const displayName    = profile?.username ?? user?.email?.split('@')[0] ?? 'User'
   const avatarUrl      = profile?.avatar_url ?? null
   const points         = profile?.points ?? 0
+  const reviewCount    = profile?.review_count ?? 0
   const unreadCount    = 0 // TODO: wire to notifications query
 
   // ── Refresh profile (call after updates) ──────────────────────────────────
@@ -88,6 +89,7 @@ export function AuthProvider({ children }) {
     displayName,
     avatarUrl,
     points,
+    reviewCount,
     unreadCount,
 
     // Actions

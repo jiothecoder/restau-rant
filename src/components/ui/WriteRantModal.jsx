@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import { createReview, uploadReviewPhoto, isSupabaseReady } from '../../services/supabase'
+import { createReview, uploadReviewPhoto, getReviewPoints, isSupabaseReady } from '../../services/supabase'
 import { useAuth } from '../../context/AuthContext'
+import { getTier, BREAKDOWN_LABELS } from '../../lib/tiers'
+import TierBadge from './TierBadge'
 import './WriteRantModal.css'
 
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
@@ -382,7 +384,9 @@ const INITIAL_FORM = {
 }
 
 export default function WriteRantModal({ restaurant, onClose, onSuccess }) {
-  const { user } = useAuth()
+  const { user, points, reviewCount, refreshProfile } = useAuth()
+  const [earned, setEarned]   = useState(null)   // row from review_points
+  const [levelUp, setLevelUp] = useState(null)   // new tier, if this rant caused one
   const [stepIndex, setStepIndex] = useState(0)
   const [form, setForm]           = useState(INITIAL_FORM)
   const [submitted, setSubmitted] = useState(false)
@@ -447,6 +451,18 @@ export default function WriteRantModal({ restaurant, onClose, onSuccess }) {
         const { data: newReview, error: dbErr } = await createReview(review)
         if (dbErr) throw new Error(dbErr.message)
         if (newReview && onSuccess) onSuccess(newReview)
+
+        // The database awards points in the same transaction; read the breakdown back
+        if (newReview?.id) {
+          const { data: pts } = await getReviewPoints(newReview.id)
+          if (pts) {
+            setEarned(pts)
+            const before = getTier(points, reviewCount)
+            const after  = getTier(points + pts.total_pts, reviewCount + 1)
+            if (after.key !== before.key) setLevelUp({ points: points + pts.total_pts, reviewCount: reviewCount + 1 })
+          }
+          refreshProfile?.()
+        }
       }
 
       setSubmitted(true)
@@ -590,9 +606,31 @@ export default function WriteRantModal({ restaurant, onClose, onSuccess }) {
                 Your review of <strong>{restaurant.name}</strong> is live.
                 Other RANTERs will see it immediately.
               </div>
-              <div className="rant-modal__success-points">
-                +50 pts added to your account
-              </div>
+              {earned && !earned.capped && earned.total_pts > 0 && (
+                <>
+                  <div className="rant-modal__success-points">+{earned.total_pts} pts</div>
+                  <ul className="rant-modal__points-list">
+                    {BREAKDOWN_LABELS.filter(b => earned[b.field] > 0).map(b => (
+                      <li key={b.field}><span>{b.label}</span><span>+{earned[b.field]}</span></li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {earned && earned.capped && (
+                <div className="rant-modal__points-note">
+                  You've hit today's points limit. Your rant is live and points start again tomorrow.
+                </div>
+              )}
+              {earned && !earned.capped && earned.total_pts === 0 && (
+                <div className="rant-modal__points-note">
+                  Rants of 20+ characters earn points.
+                </div>
+              )}
+              {levelUp && (
+                <div className="rant-modal__levelup">
+                  You're now a <TierBadge points={levelUp.points} reviewCount={levelUp.reviewCount} />
+                </div>
+              )}
               <button
                 className="rant-modal__btn rant-modal__btn--primary"
                 onClick={onClose}

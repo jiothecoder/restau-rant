@@ -135,7 +135,7 @@ function ReviewCard({ review }) {
           <div>
             <div className="dashboard-review__username">
               {username}
-              {verified && <span className="dashboard-review__ranter" style={{ marginLeft: '6px' }}>RANTER</span>}
+              {verified && <span className="dashboard-review__ranter" style={{ marginLeft: '6px' }}>Verified</span>}
             </div>
           </div>
         </div>

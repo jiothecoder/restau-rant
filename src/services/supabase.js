@@ -199,7 +199,7 @@ export async function getReviewsByRestaurant(restaurantId) {
     .from('reviews')
     .select(`
       *,
-      profiles(id, username, avatar_url, verified, points),
+      profiles(id, username, avatar_url, verified, points, review_count),
       review_responses(body, created_at)
     `)
     .eq('restaurant_id', restaurantId)
@@ -244,6 +244,16 @@ export async function createReview(review) {
 
   const rows = await res.json()
   return { data: rows[0] ?? null, error: null }
+}
+
+// Points earned by one of the signed-in user's own reviews (read-only table).
+export async function getReviewPoints(reviewId) {
+  if (!supabase) return { data: null, error: null }
+  return supabase
+    .from('review_points')
+    .select('content_pts, photo_pts, rating_pts, first_rant_pts, explorer_pts, helpful_pts, total_pts, capped')
+    .eq('review_id', reviewId)
+    .maybeSingle()
 }
 
 export async function deleteReview(reviewId) {

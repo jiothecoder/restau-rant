@@ -7,6 +7,7 @@ import WriteRantModal from '../components/ui/WriteRantModal'
 import AuthModal from '../components/ui/AuthModal'
 import './RestaurantPage.css'
 import { IconX, IconUtensils, IconTrash } from '../components/ui/Icons'
+import TierBadge from '../components/ui/TierBadge'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -130,6 +131,7 @@ function ReviewCard({ review, onPhotoClick, onDelete }) {
   const userAvatar   = review.profiles?.avatar_url || review.userAvatar  || null
   const userVerified = review.profiles?.verified   || review.userVerified || false
   const userPoints   = review.profiles?.points     || review.userPoints  || 0
+  const userReviews  = review.profiles?.review_count || 0
   const rating       = review.rating
   const title        = review.title
   const body         = review.body
@@ -190,7 +192,7 @@ function ReviewCard({ review, onPhotoClick, onDelete }) {
             <div className="review-card__user-name">
               {userName}
               {userVerified && <span className="review-card__verified-badge">Verified</span>}
-              <span className="review-card__ranter-badge">RANTER</span>
+              <TierBadge points={userPoints} reviewCount={userReviews} size="sm" />
             </div>
             {userVerified && (
               <div className="review-card__user-points">

@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import AuthModal from '../ui/AuthModal'
 import { supabase } from '../../services/supabase'
 import './Navbar.css'
+import TierBadge from '../ui/TierBadge'
 
 // ─── Icons (inline SVG — no dependency needed) ───────────────────────────────
 
@@ -79,7 +80,7 @@ export default function Navbar() {
   const [authMode, setAuthMode]       = useState('signin')
 
   const { isLoggedIn, isBusiness, isVerified, displayName,
-          avatarUrl, points, unreadCount } = useAuth()
+          avatarUrl, points, reviewCount, unreadCount } = useAuth()
 
   const dropdownRef = useRef(null)
   const navigate    = useNavigate()
@@ -201,9 +202,10 @@ async function handleSignOut() {
                           <span className="navbar__dropdown-verified-badge">Verified</span>
                         )}
                       </div>
-                      {!isBusiness && isVerified && (
-                        <div className="navbar__dropdown-points">
-                          <span>{points.toLocaleString()} pts</span> · Verified RANTER
+                      {!isBusiness && (
+                        <div className="navbar__dropdown-points navbar__dropdown-tier">
+                          <TierBadge points={points} reviewCount={reviewCount} size="sm" />
+                          <span>{points.toLocaleString()} pts</span>
                         </div>
                       )}
                       {isBusiness && (
