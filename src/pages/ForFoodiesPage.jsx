@@ -166,7 +166,7 @@ function MockRanterProfile() {
             }}>
               Simone R.
             </span>
-            <span className="cs-mock-ranter-badge">RANTER</span>
+            <span className="cs-mock-ranter-badge">BLABBER</span>
             <span style={{
               fontSize: '9px', fontFamily: 'var(--font-mono)',
               color: 'var(--color-text-inverse)', background: 'var(--color-verified)',
@@ -271,7 +271,7 @@ function MockReviewCard() {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '12px', color: 'var(--color-text-primary)' }}>Daniel K.</span>
-                  <span className="cs-mock-ranter-badge">RANTER</span>
+                  <span className="cs-mock-ranter-badge">YAPPER</span>
                 </div>
                 <div style={{ fontSize: '9px', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-mono)' }}>View profile →</div>
               </div>
@@ -372,16 +372,18 @@ export default function ForFoodiesPage() {
           </div>
           <h2 className="cs-h2">Reviews from people<br />who <em>actually go out.</em></h2>
           <p className="cs-body">
-            Anyone can write a review — but verified <strong>RANTERs</strong> earn points
-            and see their reviews prioritized. It's a simple trust system: the more you
+            Every rant earns points. Detailed reviews, photos and helpful votes earn
+            more, and as your points grow you climb five tiers — from <strong>Mumbler</strong> to
+            <strong> Yapper</strong>, <strong>Blabber</strong>, <strong>Jabber Jaw</strong> and,
+            finally, <strong>RANTER</strong>. It's a simple trust system: the more you
             contribute, the more your voice is heard. No bots. No sock puppets.
             No one-star bombs from a competitor's burner account.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', marginTop: 'var(--space-2)' }}>
             {[
-              'Verify your identity with a phone number',
-              'Earn points for every rant you write',
-              'Verified reviews rank higher in the feed',
+              'Earn points for every rant, photo and helpful vote',
+              'Climb five tiers, from Mumbler to RANTER',
+              'Verify your phone for a bonus and a Verified badge',
               'Build a public profile that shows your food taste',
             ].map(item => (
               <div key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)' }}>

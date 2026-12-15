@@ -264,7 +264,7 @@ export default function ComingSoonPage() {
           }}>
             {[
               { value: '100%', label: 'Ad-free reviews' },
-              { value: 'RANTER', label: 'Verified reviewer status' },
+              { value: '5 tiers', label: 'From Mumbler to RANTER' },
               { value: 'Free', label: 'For restaurants to claim' },
             ].map(stat => (
               <div key={stat.label} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
