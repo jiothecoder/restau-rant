@@ -8,6 +8,7 @@ import AuthModal from '../components/ui/AuthModal'
 import './RestaurantPage.css'
 import { IconX, IconUtensils, IconTrash } from '../components/ui/Icons'
 import TierBadge from '../components/ui/TierBadge'
+import SafetyMenu from '../components/ui/SafetyMenu'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -250,6 +251,10 @@ function ReviewCard({ review, onPhotoClick, onDelete }) {
         >
           <ThumbsUpIcon /> Helpful · {helpfulCount}
         </button>
+
+        {!isOwnReview && (
+          <SafetyMenu reviewId={review.id} targetUserId={userId} targetName={userName} />
+        )}
 
         {isOwnReview && (
           <div className="review-card__delete-zone">
@@ -571,7 +576,7 @@ const TABS = [
 export default function RestaurantPage() {
   const { slug }     = useParams()
   const navigate     = useNavigate()
-  const { isLoggedIn, user, displayName, avatarUrl } = useAuth()
+  const { isLoggedIn, user, displayName, avatarUrl, blockedIds } = useAuth()
 
   const [activeTab,         setActiveTab]         = useState('rants')
   const [lightboxSrc,       setLightboxSrc]       = useState(null)
@@ -796,7 +801,7 @@ export default function RestaurantPage() {
       {activeTab === 'rants' && (
         <RantsTab
           restaurant={restaurantWithStats}
-          restaurantReviews={restaurantReviews}
+          restaurantReviews={restaurantReviews.filter(r => !blockedIds.includes(r.user_id || r.userId))}
           onPhotoClick={setLightboxSrc}
           onWriteRant={() => isLoggedIn ? setShowRantModal(true) : setShowAuthModal(true)}
           onDeleteReview={id => setRestaurantReviews(prev => prev.filter(r => r.id !== id))}
@@ -808,7 +813,7 @@ export default function RestaurantPage() {
       {activeTab === 'gallery' && (
         <GalleryTab
           restaurant={restaurantWithStats}
-          restaurantReviews={restaurantReviews}
+          restaurantReviews={restaurantReviews.filter(r => !blockedIds.includes(r.user_id || r.userId))}
           onPhotoClick={setLightboxSrc}
         />
       )}

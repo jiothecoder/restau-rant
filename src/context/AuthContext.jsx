@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
-import { supabase, getProfile, isSupabaseReady } from '../services/supabase'
+import { supabase, getProfile, isSupabaseReady, getMyBlocks, blockUser as dbBlock, unblockUser as dbUnblock } from '../services/supabase'
 
 // ─── Context ──────────────────────────────────────────────────────────────────
 
@@ -11,6 +11,7 @@ export function AuthProvider({ children }) {
   const [session, setSession]   = useState(null)
   const [profile, setProfile]   = useState(null)
   const [loading, setLoading]   = useState(true)
+  const [blockedIds, setBlockedIds] = useState([])
 
   // Fetch the profile row for a given user ID
   const fetchProfile = useCallback(async (userId) => {
@@ -36,8 +37,12 @@ export function AuthProvider({ children }) {
         setSession(session)
         if (session?.user) {
           await fetchProfile(session.user.id)
+          getMyBlocks(session.user.id)
+            .then(({ data }) => setBlockedIds((data || []).map(b => b.blocked_id)))
+            .catch(() => {})
         } else {
           setProfile(null)
+          setBlockedIds([])
         }
         finish()
       }
@@ -73,6 +78,21 @@ export function AuthProvider({ children }) {
     if (user) return fetchProfile(user.id)
   }, [user, fetchProfile])
 
+  // ── Blocking ───────────────────────────────────────────────────────────────
+  const blockUser = useCallback(async (id) => {
+    if (!user) return { error: { message: 'Sign in first' } }
+    const res = await dbBlock(user.id, id)
+    if (!res.error) setBlockedIds(prev => prev.includes(id) ? prev : [...prev, id])
+    return res
+  }, [user])
+
+  const unblockUser = useCallback(async (id) => {
+    if (!user) return { error: { message: 'Sign in first' } }
+    const res = await dbUnblock(user.id, id)
+    if (!res.error) setBlockedIds(prev => prev.filter(x => x !== id))
+    return res
+  }, [user])
+
   const value = {
     // Raw
     session,
@@ -94,6 +114,9 @@ export function AuthProvider({ children }) {
 
     // Actions
     refreshProfile,
+    blockedIds,
+    blockUser,
+    unblockUser,
   }
 
   return (

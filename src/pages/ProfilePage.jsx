@@ -6,6 +6,8 @@ import { supabase, isSupabaseReady, updateProfile, deleteReview, uploadAvatar, u
 import './ProfilePage.css'
 import { IconTrash } from '../components/ui/Icons'
 import TierBadge, { TierProgress } from '../components/ui/TierBadge'
+import SafetyMenu from '../components/ui/SafetyMenu'
+import AccountSafety from '../components/ui/AccountSafety'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -228,7 +230,7 @@ const VIEW_MODES = [
 // ─── ProfilePage ──────────────────────────────────────────────────────────────
 
 export default function ProfilePage() {
-  const { user, profile, isLoggedIn, loading: authLoading } = useAuth()
+  const { user, profile, isLoggedIn, loading: authLoading, blockedIds, unblockUser } = useAuth()
   const navigate = useNavigate()
   const { userId: urlUserId } = useParams()
 
@@ -400,6 +402,12 @@ export default function ProfilePage() {
             </div>
           )}
         </div>
+
+        {!isOwnProfile && (
+          <div className="profile-header__actions">
+            <SafetyMenu targetUserId={targetUserId} targetName={displayProfile.username || 'this user'} />
+          </div>
+        )}
 
         <div className="profile-header__identity">
           {editing ? (
@@ -585,7 +593,12 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {userRants.length === 0 ? (
+        {!isOwnProfile && blockedIds.includes(targetUserId) ? (
+          <div className="profile-feed__empty">
+            You've blocked this user.{' '}
+            <button type="button" className="safety-menu__btn" onClick={() => unblockUser(targetUserId)}>Unblock</button>
+          </div>
+        ) : userRants.length === 0 ? (
           <div className="profile-feed__empty">No rants yet.</div>
         ) : (
           <div key={viewMode}>
@@ -607,6 +620,7 @@ export default function ProfilePage() {
             })}
           </div>
         )}
+        {isOwnProfile && <AccountSafety />}
       </div>
     </>
   )

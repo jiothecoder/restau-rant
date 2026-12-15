@@ -449,7 +449,11 @@ export default function WriteRantModal({ restaurant, onClose, onSuccess }) {
 
       if (isSupabaseReady()) {
         const { data: newReview, error: dbErr } = await createReview(review)
-        if (dbErr) throw new Error(dbErr.message)
+        if (dbErr) throw new Error(
+          String(dbErr.message || '').includes('content_not_allowed')
+            ? 'Your rant contains language that is not allowed on Restau-RANT. Please edit it and try again.'
+            : dbErr.message
+        )
         if (newReview && onSuccess) onSuccess(newReview)
 
         // The database awards points in the same transaction; read the breakdown back

@@ -417,3 +417,41 @@ export async function uploadReviewPhoto(userId, file, index) {
   const { data } = supabase.storage.from('review-photos').getPublicUrl(path)
   return { url: data.publicUrl }
 }
+
+// ── Safety: reports, blocks, account deletion (App Store guideline 1.2 / 5.1.1) ──
+
+export async function reportContent({ reporterId, reviewId = null, reportedUserId = null, reason, details = '' }) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase.from('content_reports').insert({
+    reporter_id:      reporterId,
+    review_id:        reviewId,
+    reported_user_id: reportedUserId,
+    reason,
+    details:          details.trim() || null,
+  })
+}
+
+export async function getMyBlocks(userId) {
+  if (!supabase) return { data: [], error: null }
+  return supabase.from('user_blocks').select('blocked_id').eq('blocker_id', userId)
+}
+
+export async function blockUser(blockerId, blockedId) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase.from('user_blocks').upsert({ blocker_id: blockerId, blocked_id: blockedId })
+}
+
+export async function unblockUser(blockerId, blockedId) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase.from('user_blocks').delete().eq('blocker_id', blockerId).eq('blocked_id', blockedId)
+}
+
+export async function getProfilesByIds(ids) {
+  if (!supabase || !ids.length) return { data: [], error: null }
+  return supabase.from('profiles').select('id, username, avatar_url').in('id', ids)
+}
+
+export async function deleteMyAccount() {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase.rpc('delete_my_account')
+}

@@ -72,6 +72,7 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
   const [email,        setEmail]        = useState('')
   const [password,     setPassword]     = useState('')
   const [username,     setUsername]     = useState('')
+  const [agreed,       setAgreed]       = useState(false)
   const [error,        setError]        = useState('')
   const [loading,      setLoading]      = useState(false)
   const [success,      setSuccess]      = useState(false)
@@ -88,7 +89,7 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
   }, [onClose])
 
   function clearForm() {
-    setError(''); setEmail(''); setPassword(''); setUsername(''); setSuccess(false)
+    setError(''); setEmail(''); setPassword(''); setUsername(''); setAgreed(false); setSuccess(false)
   }
 
   function switchMode(m) { clearForm(); setMode(m) }
@@ -105,6 +106,7 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
   async function handleSignUp(e) {
     e.preventDefault()
     if (!isSupabaseReady()) { setError('Supabase is not configured yet. Add your credentials to .env.local to enable auth.'); return }
+    if (!agreed) { setError('Please agree to the Terms of Use to continue.'); return }
     if (!username.trim()) { setError('Username is required.'); return }
     if (username.length < 3) { setError('Username must be at least 3 characters.'); return }
     if (password.length < 8) { setError('Password must be at least 8 characters.'); return }
@@ -266,7 +268,17 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
                   <input type="password" className="auth-field__input" placeholder="8+ characters"
                     value={password} onChange={e => setPassword(e.target.value)} required minLength={8} />
                 </div>
-                <button type="submit" className="auth-submit" disabled={loading || !email || !password || !username}>
+                <label style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'flex-start', fontFamily: 'var(--font-body)', fontSize: '12px', lineHeight: 1.4, color: 'var(--color-text-secondary)' }}>
+                  <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} style={{ marginTop: 2 }} />
+                  <span>
+                    I agree to the{' '}
+                    <a href="/legal/restau-rant-terms-of-use.pdf" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>Terms of Use</a>
+                    {' '}and{' '}
+                    <a href="/legal/restau-rant-privacy-policy.pdf" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>Privacy Policy</a>.
+                    There is no tolerance for objectionable content or abusive users. Content is reviewed and violators are removed.
+                  </span>
+                </label>
+                <button type="submit" className="auth-submit" disabled={loading || !agreed || !email || !password || !username}>
                   {loading ? 'Creating account…' : 'Create account'}
                 </button>
               </form>
@@ -305,17 +317,6 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
             <button className="auth-modal__link" onClick={() => switchMode('signin')}>
               ← Back to sign in
             </button>
-          )}
-          {mode === 'signup' && (
-            <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--color-text-secondary)', textAlign: 'center', lineHeight: 1.5 }}>
-              By signing up you agree to our{' '}
-              <a href="/legal/restau-rant-terms-of-use.pdf" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>
-                Terms of Use
-              </a>{'  '}and{'  '}
-              <a href="/legal/restau-rant-privacy-policy.pdf" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>
-                Privacy Policy
-              </a>.
-            </p>
           )}
         </div>
       </div>
