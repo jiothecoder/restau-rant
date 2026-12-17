@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useSEO } from '../hooks/useSEO'
 import '../styles/coming-soon.css'
+import { isNativeApp } from '../lib/platform'
 
 // ─── Mockup: Dashboard free snippet ───────────────────────────────────────────
 
@@ -359,7 +360,8 @@ export default function ForRestaurantsPage() {
 
       <hr className="cs-divider" />
 
-      {/* ── Feature cards ── */}
+      {/* ── Feature cards (web only: no pricing inside the iOS app) ── */}
+      {!isNativeApp && (
       <div className="cs-section">
         <div style={{ textAlign: 'center', marginBottom: 'var(--space-10)' }}>
           <h2 className="cs-h2">Free vs <em>Pro.</em></h2>
@@ -424,6 +426,7 @@ export default function ForRestaurantsPage() {
           </div>
         </div>
       </div>
+      )}
 
       {/* ── CTA ── */}
       <div className="cs-section--dark">

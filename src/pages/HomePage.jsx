@@ -239,7 +239,7 @@ export default function HomePage() {
 
         {/* Sub-headline */}
         <p className="hero__sub">
-          Real reviews from <strong>verified diners</strong>. No algorithms,
+          Real reviews from <strong>real diners</strong>. No algorithms,
           no ads — just the restaurants worth your time.
         </p>
 

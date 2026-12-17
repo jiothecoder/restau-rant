@@ -1,0 +1,35 @@
+.support-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-6) var(--space-20);
+  animation: fadeUp 0.4s ease both;
+}
+.support-hero { margin-bottom: var(--space-8); }
+.support-hero__eyebrow {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--color-accent); margin-bottom: var(--space-3);
+}
+.support-hero__title {
+  font-family: var(--font-display); font-weight: 900; font-size: var(--text-4xl);
+  line-height: 1.05; color: var(--color-text-primary); margin: 0 0 var(--space-4);
+}
+.support-hero__sub { font-size: var(--text-base); line-height: 1.6; color: var(--color-text-secondary); margin: 0 0 var(--space-6); }
+.support-hero__cta {
+  display: inline-block; padding: var(--space-3) var(--space-6); border-radius: var(--radius-full);
+  background: var(--color-accent); color: var(--color-text-inverse);
+  font-weight: var(--font-weight-bold); text-decoration: none;
+}
+.support-section__title {
+  font-family: var(--font-display); font-weight: 700; font-size: var(--text-2xl);
+  color: var(--color-text-primary); margin: var(--space-10) 0 var(--space-5);
+}
+.support-faq { display: flex; flex-direction: column; gap: var(--space-3); }
+.support-faq__item {
+  background: var(--color-bg-elevated); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5);
+}
+.support-faq__q { cursor: pointer; font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
+.support-faq__a { margin: var(--space-3) 0 0; line-height: 1.6; color: var(--color-text-secondary); font-size: var(--text-sm); }
+.support-faq__a a, .support-contact a, .support-links a { color: var(--color-accent); }
+.support-contact { list-style: none; margin: 0 0 var(--space-5); padding: 0; display: flex; flex-direction: column; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--text-sm); }
+.support-links { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-secondary); }

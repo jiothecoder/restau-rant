@@ -323,7 +323,7 @@ function MockReviewCard() {
 export default function ForFoodiesPage() {
   useSEO({
     title:       'For Foodies — Restau-RANT Minneapolis',
-    description: 'Discover the best restaurants in Minneapolis through verified, ad-free reviews from real diners. No paid placement. Just honest takes.',
+    description: 'Discover the best restaurants in Minneapolis through honest, ad-free reviews from real diners. No paid placement. Just honest takes.',
   })
 
   return (
@@ -342,7 +342,7 @@ export default function ForFoodiesPage() {
           </h1>
           <p className="cs-body">
             Restau-RANT surfaces the best restaurants in the Twin Cities through
-            <strong> verified, ad-free reviews</strong> from real diners.
+            <strong> honest, ad-free reviews</strong> from real diners.
             No paid placement. No star manipulation. Just the honest word from
             people who eat out as much as you do.
           </p>
@@ -383,7 +383,7 @@ export default function ForFoodiesPage() {
             {[
               'Earn points for every rant, photo and helpful vote',
               'Climb five tiers, from Mumbler to RANTER',
-              'Verify your phone for a bonus and a Verified badge',
+              'Complete your profile with a photo and bio for bonus points',
               'Build a public profile that shows your food taste',
             ].map(item => (
               <div key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)' }}>

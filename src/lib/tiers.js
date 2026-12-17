@@ -20,7 +20,6 @@ export const POINT_VALUES = [
   { label: 'First rant at a restaurant',       pts: '+15' },
   { label: 'First rant in a new neighborhood', pts: '+10' },
   { label: 'Helpful vote (up to 10 per review)', pts: '+2 each' },
-  { label: 'Verify your phone (once)',         pts: '+25' },
   { label: 'Add an avatar and bio (once)',     pts: '+10' },
 ]
 

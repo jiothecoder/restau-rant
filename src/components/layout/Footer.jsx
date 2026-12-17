@@ -38,6 +38,7 @@ export default function Footer() {
             <span className="footer__col-label">Company</span>
             <a href="/legal/restau-rant-terms-of-use.pdf" target="_blank" rel="noopener noreferrer" className="footer__link">Terms of use</a>
             <a href="/legal/restau-rant-privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="footer__link">Privacy policy</a>
+            <Link to="/support" className="footer__link">Support</Link>
             <a
               href="mailto:hello@restau-rant.com"
               className="footer__link"

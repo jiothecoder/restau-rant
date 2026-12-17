@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useUpgrade } from '../hooks/useUpgrade'
+import { isNativeApp } from '../lib/platform'
 import { useSEO } from '../hooks/useSEO'
 import {
   getRestaurantByOwner,
@@ -211,14 +212,16 @@ function LockedPanel({ title, body, fakeContent, onUpgrade, upgrading }) {
       <div className="dashboard-locked-panel__overlay">
         <div className="dashboard-locked-panel__icon" style={{display:"flex",justifyContent:"center",color:"var(--color-text-secondary)"}}><IconLock size={24}/></div>
         <div className="dashboard-locked-panel__title">{title}</div>
-        <div className="dashboard-locked-panel__body">{body}</div>
-        <button
-          className="dashboard-locked-panel__btn"
-          onClick={onUpgrade}
-          disabled={upgrading}
-        >
-          {upgrading ? 'Redirecting…' : 'Upgrade to Pro'}
-        </button>
+        <div className="dashboard-locked-panel__body">{isNativeApp ? 'This is a Pro feature.' : body}</div>
+        {!isNativeApp && (
+          <button
+            className="dashboard-locked-panel__btn"
+            onClick={onUpgrade}
+            disabled={upgrading}
+          >
+            {upgrading ? 'Redirecting…' : 'Upgrade to Pro'}
+          </button>
+        )}
       </div>
     </div>
   )
@@ -370,7 +373,7 @@ export function InsightsTab({ reviews, onResponded }) {
         <div className="dashboard-stat-card">
           <div className="dashboard-stat-card__label">RANTER reviews</div>
           <div className="dashboard-stat-card__value">{verifiedShare}%</div>
-          <span className="dashboard-stat-card__change dashboard-stat-card__change--neutral">from verified reviewers</span>
+          <span className="dashboard-stat-card__change dashboard-stat-card__change--neutral">from reviewers</span>
         </div>
         <div className="dashboard-stat-card">
           <div className="dashboard-stat-card__label">Helpful votes</div>
@@ -623,7 +626,7 @@ export default function DashboardPage() {
           </button>
         ))}
 
-        {!isPro && (
+        {!isPro && !isNativeApp && (
           <div className="dashboard-sidebar__upgrade">
             <div className="dashboard-sidebar__upgrade-title">⚡ Upgrade to Pro</div>
             <div className="dashboard-sidebar__upgrade-body">

@@ -305,7 +305,7 @@ export default function ComingSoonPage() {
             Minneapolis has one of the most exciting independent restaurant scenes in the country.
             From Northeast to Uptown, Eat Street to North Loop — the food is world-class
             and the stories behind these restaurants deserve to be told properly.
-            Restau-RANT is built to surface the best of it, verified review by review.
+            Restau-RANT is built to surface the best of it, review by review.
           </p>
         </div>
       </section>

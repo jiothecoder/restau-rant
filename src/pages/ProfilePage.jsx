@@ -556,7 +556,7 @@ export default function ProfilePage() {
             <span className="profile-stats__label">Points</span>
           </div>
           <div className="profile-stats__item">
-            <span className="profile-stats__value">{isVerified ? 'Verified' : 'Unverified'}</span>
+            <span className="profile-stats__value">{isVerified ? 'Verified' : 'Member'}</span>
             <span className="profile-stats__label">Status</span>
           </div>
           <div className="profile-stats__item">
