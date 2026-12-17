@@ -1361,3 +1361,17 @@
     min-height: 50vw;
   }
 }
+
+/* ── Stack the rants/info columns on tablets and phones ──────────────────── */
+@media (max-width: 900px) {
+  .restaurant-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    padding: var(--space-6) var(--space-5) var(--space-20);
+  }
+
+  .reviews-col__header {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+}
