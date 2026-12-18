@@ -31,6 +31,7 @@ export default async function handler(req, res) {
     { url: '/for-foodies',   changefreq: 'monthly',  priority: '0.7', lastmod: today },
     { url: '/for-restaurants', changefreq: 'monthly', priority: '0.7', lastmod: today },
     { url: '/tiers',          changefreq: 'monthly', priority: '0.6', lastmod: today },
+    { url: '/delete-account', changefreq: 'yearly',  priority: '0.2', lastmod: today },
     { url: '/support',        changefreq: 'monthly', priority: '0.4', lastmod: today },
   ]
 

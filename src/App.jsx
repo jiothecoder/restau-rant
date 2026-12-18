@@ -17,6 +17,7 @@ import ComingSoonPage from './pages/ComingSoonPage'
 import ForFoodiesPage from './pages/ForFoodiesPage'
 import ForRestaurantsPage from './pages/ForRestaurantsPage'
 import SupportPage from './pages/SupportPage'
+import DeleteAccountPage from './pages/DeleteAccountPage'
 import TiersPage from './pages/TiersPage'
 import BottomNav from './components/BottomNav'
 
@@ -53,6 +54,7 @@ function App() {
                 <Route path="/for-restaurants"        element={<ForRestaurantsPage />} />
                 <Route path="/tiers"                  element={<TiersPage />} />
                 <Route path="/support"                element={<SupportPage />} />
+                <Route path="/delete-account"         element={<DeleteAccountPage />} />
               </Routes>
             </main>
             <Footer />
