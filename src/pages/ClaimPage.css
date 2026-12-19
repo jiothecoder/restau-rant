@@ -678,3 +678,25 @@
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+
+/* ── Phones: single column, no fixed 480px track (caused sideways scrolling) ── */
+@media (max-width: 720px) {
+  .claim-page {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-6) var(--space-4) var(--space-20);
+    gap: var(--space-6);
+  }
+
+  .claim-page__main {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .claim-actions {
+    flex-wrap: wrap;
+  }
+
+  .claim-success__next {
+    grid-template-columns: 1fr;
+  }
+}

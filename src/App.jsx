@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import ScrollToTop from './components/ScrollToTop'
 import Navbar from './components/layout/Navbar'
 import PreviewBanner from './components/layout/PreviewBanner'
 import Footer from './components/layout/Footer'
@@ -24,6 +25,7 @@ import BottomNav from './components/BottomNav'
 function App() {
   return (
     <>
+      <ScrollToTop />
       <PreviewBanner />
       <Routes>
         <Route path="/coming-soon"     element={<ComingSoonPage />} />

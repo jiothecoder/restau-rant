@@ -2,6 +2,7 @@
 @import './tokens.css';
 
 body {
+  overflow-x: clip; /* safety net: never scroll sideways */
   background-color: var(--color-bg-base);
   color: var(--color-text-primary);
   font-family: var(--font-body);

@@ -836,3 +836,24 @@
   pointer-events: none;
   border-radius: var(--radius-xl);
 }
+/* ── Phones: stack the two-column feature layouts ─────────────────────────── */
+@media (max-width: 800px) {
+  .cs-feature-hero,
+  .cs-feature-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
+    gap: var(--space-8);
+  }
+
+  .cs-feature-hero { padding-top: var(--space-12); }
+
+  .cs-feature-hero__text,
+  .cs-feature-hero__mockup,
+  .cs-feature-row__text,
+  .cs-feature-row__mockup {
+    min-width: 0;
+  }
+
+  .cs-mockup-glow { inset: 0; }
+}
