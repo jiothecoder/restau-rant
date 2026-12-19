@@ -21,6 +21,11 @@ async function setupDeepLinkHandler() {
         if (code && supabase) {
           await supabase.auth.exchangeCodeForSession(code).catch(() => {})
         }
+        // /auth/confirm carries its own token in the query string: open it as-is
+        if (u.pathname.startsWith('/auth/confirm')) {
+          window.location.assign(u.pathname + u.search)
+          return
+        }
         // Show the same page inside the app (without the spent code)
         if (u.pathname.startsWith('/auth') && window.location.pathname !== u.pathname) {
           window.location.assign(u.pathname)

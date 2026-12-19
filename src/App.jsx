@@ -12,6 +12,7 @@ import ClaimVerifyPage from './pages/ClaimVerifyPage'
 import DashboardPage from './pages/DashboardPage'
 import AuthCallbackPage from './pages/AuthCallbackPage'
 import AuthResetPage from './pages/AuthResetPage'
+import AuthConfirmPage from './pages/AuthConfirmPage'
 import RestaurantSubmitPage from './pages/RestaurantSubmitPage'
 import DemoDashboardPage from './pages/DemoDashboardPage'
 import ComingSoonPage from './pages/ComingSoonPage'
@@ -33,6 +34,7 @@ function App() {
         {/* ── Auth (no navbar, no footer) ── */}
         <Route path="/auth/callback"   element={<AuthCallbackPage />} />
         <Route path="/auth/reset"      element={<AuthResetPage />} />
+        <Route path="/auth/confirm"    element={<AuthConfirmPage />} />
 
         {/* ── Full app ── */}
         <Route path="/*" element={
