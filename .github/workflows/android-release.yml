@@ -4,6 +4,11 @@ name: Android — Build signed release bundle (AAB)
 # Download the .aab from the run's Artifacts and upload it in Play Console.
 on:
   workflow_dispatch:
+    inputs:
+      live_site:
+        description: 'Load https://restau-rant.com inside the app (web fixes ship instantly, no Play re-release)'
+        type: boolean
+        default: true
 
 jobs:
   build:
@@ -35,6 +40,16 @@ jobs:
           VITE_SUPABASE_URL:      ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_APP_URL:           https://restau-rant.com
+
+      # With live_site on, the app is a native shell around the deployed website, so every
+      # push to Vercel updates the Android app immediately. Turn it off to bundle the web
+      # files into the app instead.
+      - name: Point the Android app at the live site
+        if: ${{ inputs.live_site }}
+        run: |
+          jq '.server.url = "https://restau-rant.com" | .server.cleartext = false' capacitor.config.json > "$RUNNER_TEMP/cap.json"
+          mv "$RUNNER_TEMP/cap.json" capacitor.config.json
+          cat capacitor.config.json
 
       - name: Sync Capacitor to Android
         run: npx cap sync android
