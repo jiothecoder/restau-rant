@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { signIn, signUp, resetPassword, isSupabaseReady } from '../../services/supabase'
+import { signIn, signUp, resetPassword, verifyEmailCode, setNewPassword, isSupabaseReady } from '../../services/supabase'
 import './AuthModal.css'
 
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
@@ -77,6 +77,10 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
   const [loading,      setLoading]      = useState(false)
   const [success,      setSuccess]      = useState(false)
   const [successMsg,   setSuccessMsg]   = useState('')
+  const [code,         setCode]         = useState('')
+  const [newPassword,  setNewPasswordInput] = useState('')
+  const [codeBusy,     setCodeBusy]     = useState(false)
+  const [codeError,    setCodeError]    = useState('')
 
   useEffect(() => {
     const handler = e => { if (e.key === 'Escape') onClose() }
@@ -89,7 +93,7 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
   }, [onClose])
 
   function clearForm() {
-    setError(''); setEmail(''); setPassword(''); setUsername(''); setAgreed(false); setSuccess(false)
+    setError(''); setEmail(''); setPassword(''); setUsername(''); setAgreed(false); setSuccess(false); setCode(''); setNewPasswordInput(''); setCodeError('')
   }
 
   function switchMode(m) { clearForm(); setMode(m) }
@@ -114,7 +118,7 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
     const { error } = await signUp({ email, password, username: username.trim(), accountType })
     setLoading(false)
     if (error) setError(friendlyError(error.message))
-    else { setSuccess(true); setSuccessMsg(`Check ${email} for a confirmation link, then come back and sign in.`) }
+    else { setSuccess(true); setSuccessMsg(`We emailed ${email} a confirmation link and a 6-digit code.`) }
   }
 
   async function handleReset(e) {
@@ -124,7 +128,27 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
     const { error } = await resetPassword(email)
     setLoading(false)
     if (error) setError(friendlyError(error.message))
-    else { setSuccess(true); setSuccessMsg(`Password reset link sent to ${email}.`) }
+    else { setSuccess(true); setSuccessMsg(`We emailed ${email} a password reset link and a 6-digit code.`) }
+  }
+
+  async function handleCode(e) {
+    e.preventDefault()
+    setCodeError('')
+    if (mode === 'reset' && newPassword.length < 8) { setCodeError('New password must be at least 8 characters.'); return }
+    setCodeBusy(true)
+    const type = mode === 'reset' ? 'recovery' : 'signup'
+    const { error: vErr } = await verifyEmailCode({ email, token: code, type })
+    if (vErr) {
+      setCodeBusy(false)
+      setCodeError(/expired|invalid/i.test(vErr.message) ? 'That code is wrong or has expired. Check it and try again.' : vErr.message)
+      return
+    }
+    if (mode === 'reset') {
+      const { error: pErr } = await setNewPassword(newPassword)
+      if (pErr) { setCodeBusy(false); setCodeError(pErr.message); return }
+    }
+    setCodeBusy(false)
+    onClose()
   }
 
   function friendlyError(msg) {
@@ -156,6 +180,21 @@ export default function AuthModal({ onClose, initialMode = 'signin' }) {
                 {mode === 'reset' ? 'Check your inbox' : 'Almost there!'}
               </div>
               <div className="auth-success__sub">{successMsg}</div>
+              <form onSubmit={handleCode} style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', marginTop: 'var(--space-4)' }}>
+                <div className="auth-success__sub">Or enter the 6-digit code from the email:</div>
+                <input className="auth-field__input" inputMode="numeric" autoComplete="one-time-code"
+                  maxLength={8} placeholder="123456" value={code}
+                  onChange={e => setCode(e.target.value.replace(/\s/g, ''))}
+                  style={{ textAlign: 'center', letterSpacing: '0.3em', fontSize: '20px' }} />
+                {mode === 'reset' && (
+                  <input type="password" className="auth-field__input" placeholder="New password (8+ characters)"
+                    value={newPassword} onChange={e => setNewPasswordInput(e.target.value)} />
+                )}
+                {codeError && <div className="auth-error">{codeError}</div>}
+                <button type="submit" className="auth-submit" disabled={codeBusy || code.length < 6}>
+                  {codeBusy ? 'Checking…' : mode === 'reset' ? 'Set new password' : 'Confirm and sign in'}
+                </button>
+              </form>
             </div>
           </div>
           <div className="auth-modal__footer">

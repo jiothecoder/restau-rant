@@ -14,13 +14,21 @@ async function setupDeepLinkHandler() {
   try {
     const { App: CapApp } = await import('@capacitor/app')
     CapApp.addListener('appUrlOpen', async ({ url }) => {
-      if (url.includes('auth/callback') || url.includes('access_token') || url.includes('code=')) {
-        const urlObj = new URL(url)
-        // PKCE flow: exchange code for session
-        const code = urlObj.searchParams.get('code')
+      try {
+        const u = new URL(url)
+        // PKCE: swap the one-time code for a session (the code verifier lives in this app's storage)
+        const code = u.searchParams.get('code')
         if (code && supabase) {
-          await supabase.auth.exchangeCodeForSession(code)
+          await supabase.auth.exchangeCodeForSession(code).catch(() => {})
         }
+        // Show the same page inside the app (without the spent code)
+        if (u.pathname.startsWith('/auth') && window.location.pathname !== u.pathname) {
+          window.location.assign(u.pathname)
+        } else if (u.pathname.startsWith('/auth')) {
+          window.location.reload()
+        }
+      } catch {
+        // ignore malformed URLs
       }
     })
   } catch {

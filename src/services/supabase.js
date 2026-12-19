@@ -73,6 +73,18 @@ export async function signOut() {
   }
 }
 
+// Verify the 6-digit code from a confirmation or recovery email. Works in any browser or
+// in the app (email links often open in a different browser than the one that signed up).
+export async function verifyEmailCode({ email, token, type }) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase.auth.verifyOtp({ email, token: token.trim(), type })
+}
+
+export async function setNewPassword(password) {
+  if (!supabase) return { error: { message: 'Supabase not configured' } }
+  return supabase.auth.updateUser({ password })
+}
+
 export async function resetPassword(email) {
   if (!supabase) return { error: { message: 'Supabase not configured' } }
   return supabase.auth.resetPasswordForEmail(email, {

@@ -10,7 +10,7 @@ import { supabase, isSupabaseReady } from '../services/supabase'
 
 export default function AuthCallbackPage() {
   const navigate = useNavigate()
-  const [status, setStatus] = useState('confirming') // 'confirming' | 'success' | 'error'
+  const [status, setStatus] = useState('confirming') // 'confirming' | 'success' | 'confirmed' | 'error'
   const [errorMsg, setErrorMsg] = useState('')
 
   useEffect(() => {
@@ -54,7 +54,13 @@ export default function AuthCallbackPage() {
       }
     })
 
-    return () => subscription.unsubscribe()
+    // If the link was opened in a different browser than the one that signed up, there is no
+    // session to pick up. The email is still confirmed, so tell the user to sign in.
+    const fallback = setTimeout(() => {
+      setStatus(prev => (prev === 'confirming' ? 'confirmed' : prev))
+    }, 4000)
+
+    return () => { subscription.unsubscribe(); clearTimeout(fallback) }
   }, [navigate])
 
   return (
@@ -121,6 +127,29 @@ export default function AuthCallbackPage() {
                 animation: 'progressBar 2s ease forwards',
               }} />
             </div>
+          </>
+        )}
+
+        {status === 'confirmed' && (
+          <>
+            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 'var(--text-2xl)', letterSpacing: '-0.02em', color: 'var(--color-text-primary)' }}>
+              Email confirmed.
+            </div>
+            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)', lineHeight: 'var(--line-height-loose)' }}>
+              Open the Restau-RANT app (or the website) and sign in with your email and password.
+            </div>
+            <button
+              onClick={() => navigate('/')}
+              style={{
+                height: '40px', padding: '0 var(--space-6)',
+                background: 'var(--color-accent)', color: 'var(--color-text-inverse)',
+                border: 'none', borderRadius: '999px',
+                fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)', fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              Continue to Restau-RANT
+            </button>
           </>
         )}
 

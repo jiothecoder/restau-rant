@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.restau_rant.app",
+      "sha256_cert_fingerprints": [
+        "6D:7A:43:29:78:E9:6D:A0:54:5D:4A:70:CF:08:28:49:52:67:64:7A:A2:22:07:98:5C:74:15:71:BE:1E:31:D6"
+      ]
+    }
+  }
+]

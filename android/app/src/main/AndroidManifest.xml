@@ -18,6 +18,15 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- Open email confirmation / password reset links in the app (Android App Links).
+                 Needs https://restau-rant.com/.well-known/assetlinks.json to list the app's signing key. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="restau-rant.com" android:pathPrefix="/auth" />
+            </intent-filter>
         </activity>
 
         <provider
