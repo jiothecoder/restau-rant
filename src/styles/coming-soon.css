@@ -583,6 +583,7 @@
 /* ── Coming soon specific ─────────────────────────────────────────────────── */
 
 .cs-hero {
+  overflow: hidden;
   min-height: calc(100vh - 64px);
   display: flex;
   flex-direction: column;
@@ -613,6 +614,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   width: 600px;
+  max-width: 100%;
   height: 400px;
   background: radial-gradient(ellipse, rgba(249,115,22,0.06) 0%, transparent 70%);
   pointer-events: none;
@@ -857,3 +859,6 @@
 
   .cs-mockup-glow { inset: 0; }
 }
+
+/* Decorative glows must never widen the page on phones */
+.cs-feature-hero, .cs-feature-row, .cs-section { overflow-x: clip; }
