@@ -3,17 +3,52 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "index, follow" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "index, follow"
+        }
       ]
     }
   ],
   "rewrites": [
-    { "source": "/sitemap.xml",      "destination": "/api/sitemap"            },
-    { "source": "/restaurant/:slug", "destination": "/api/og-page?slug=:slug" },
-    { "source": "/(.*)",             "destination": "/index.html"             }
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/restaurant/:slug",
+      "destination": "/api/og-page?slug=:slug"
+    },
+    {
+      "source": "/for-foodies",
+      "destination": "/api/page?p=for-foodies"
+    },
+    {
+      "source": "/for-restaurants",
+      "destination": "/api/page?p=for-restaurants"
+    },
+    {
+      "source": "/tiers",
+      "destination": "/api/page?p=tiers"
+    },
+    {
+      "source": "/support",
+      "destination": "/api/page?p=support"
+    },
+    {
+      "source": "/delete-account",
+      "destination": "/api/page?p=delete-account"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ],
   "functions": {
     "api/og-page.js": {
+      "includeFiles": "dist/index.html"
+    },
+    "api/page.js": {
       "includeFiles": "dist/index.html"
     }
   }

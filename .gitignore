@@ -25,3 +25,6 @@ dist-ssr
 
 # Private business data (never commit)
 private/
+
+# Vite temp files
+vite.config.js.timestamp-*

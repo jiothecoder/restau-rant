@@ -11,8 +11,19 @@ function setMeta(attr, key, value) {
   el.setAttribute('content', value)
 }
 
+function setCanonical() {
+  let el = document.querySelector('link[rel="canonical"]')
+  if (!el) {
+    el = document.createElement('link')
+    el.setAttribute('rel', 'canonical')
+    document.head.appendChild(el)
+  }
+  el.setAttribute('href', `https://restau-rant.com${window.location.pathname.replace(/\/$/, '') || '/'}`)
+}
+
 export function useSEO({ title, description, image } = {}) {
   useEffect(() => {
+    setCanonical()
     if (title) {
       document.title = title
       setMeta('property', 'og:title', title)

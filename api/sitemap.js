@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   let restaurants = []
   try {
     const r = await fetch(
-      `${supabaseUrl}/rest/v1/restaurants?select=slug,updated_at&order=updated_at.desc`,
+      `${supabaseUrl}/rest/v1/restaurants?select=slug,updated_at&slug=neq.restau-rant-test-kitchen&order=updated_at.desc`,
       {
         headers: {
           'apikey':        supabaseKey,

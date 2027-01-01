@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
+Disallow: /auth/
+Disallow: /dashboard
+Disallow: /demo
+Disallow: /claim/
+Disallow: /claim-verify
+Disallow: /profile
+Disallow: /restaurant/submit
+Disallow: /coming-soon
 
 Sitemap: https://restau-rant.com/sitemap.xml
